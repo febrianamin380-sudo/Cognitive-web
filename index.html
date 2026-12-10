@@ -118,4 +118,83 @@
             <!-- Area Kerja Soal Dinamis -->
             <div id="test-workspace" class="workspace"></div>
 
-            <!-- Feedback & Tombol Lanjut
+            <!-- Feedback & Tombol Lanjut (Terkunci sebelum soal selesai) -->
+            <div class="action-footer">
+                <div id="feedback-msg" class="feedback hidden"></div>
+                <button id="next-btn" class="btn btn-success btn-block" disabled>Lanjut ke Soal Berikutnya &rarr;</button>
+            </div>
+        </section>
+
+        <!-- STEP AKHIR: HASIL EVALUASI ASPEK FUNGSI OTAK & PDF -->
+        <section id="result-screen" class="card hidden">
+            <div id="pdf-report-area" class="pdf-container">
+                <div class="pdf-header">
+                    <h2>Laporan Evaluasi Kognitif & Profil Fungsi Otak</h2>
+                    <p id="report-date" class="report-meta"></p>
+                </div>
+
+                <p class="report-intro">
+                    Tes ini digunakan untuk menilai potensi intelektual dan bagaimana seseorang memproses informasi melalui lima aspek utama fungsi kognitif otak.
+                </p>
+
+                <div id="result-identity" class="identity-grid"></div>
+
+                <div class="summary-cards">
+                    <div class="stat-box primary-stat">
+                        <span id="total-score">0</span>
+                        <small>Indeks Potensi Kognitif (0–100)</small>
+                    </div>
+                    <div class="stat-box stress-stat">
+                        <span id="final-stress-level">-</span>
+                        <small id="final-stress-label">Tingkat Stres Pasca-Tes</small>
+                    </div>
+                </div>
+
+                <!-- Tabel 5 Aspek Fungsi Otak -->
+                <h3 class="section-subtitle">Profil Skor Aspek Fungsi Otak</h3>
+                <div class="table-responsive">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>Aspek Fungsi Otak</th>
+                                <th>Skor</th>
+                                <th>Kategori</th>
+                                <th>Keterangan Pemrosesan Informasi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="brain-aspects-tbody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Ringkasan Teknis Per Modul -->
+                <h3 class="section-subtitle">Rincian Performa Modul Pengujian</h3>
+                <div class="table-responsive">
+                    <table class="result-table">
+                        <thead>
+                            <tr>
+                                <th>Modul Pengujian</th>
+                                <th>Benar</th>
+                                <th>Akurasi</th>
+                                <th>Rata-rata Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody id="result-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="db-status-box" class="db-banner"></div>
+
+            <div class="result-actions">
+                <button id="download-pdf-btn" class="btn btn-primary btn-block">📄 Unduh Laporan Fungsi Otak (PDF)</button>
+                <button id="restart-btn" class="btn btn-outline btn-block">Ulangi Tes / Peserta Baru</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- SDK Supabase & Library jsPDF (Vektor Anti-Blank) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

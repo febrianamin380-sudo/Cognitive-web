@@ -34,7 +34,7 @@ body {
 
 .app-container {
     width: 100%;
-    max-width: 820px;
+    max-width: 880px;
     margin: auto;
 }
 
@@ -567,7 +567,7 @@ h2 {
     color: #8f2d2d;
 }
 
-/* Halaman Hasil & PDF */
+/* Halaman Hasil & Tabel Matriks HA, HB, LP, MP */
 .pdf-container {
     background: #ffffff;
     padding: 18px;
@@ -583,15 +583,6 @@ h2 {
 .report-meta {
     font-size: 0.85rem;
     color: var(--text-muted);
-}
-
-.report-intro {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    background: #f6f9f7;
-    padding: 10px 12px;
-    border-radius: 8px;
-    margin-bottom: 14px;
 }
 
 .section-subtitle {
@@ -612,42 +603,9 @@ h2 {
     margin-bottom: 16px;
 }
 
-.summary-cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-    margin-bottom: 16px;
-}
-
-.stat-box {
-    padding: 16px;
-    border-radius: 12px;
-    text-align: center;
-    color: #ffffff;
-}
-
-.primary-stat {
-    background: var(--primary);
-}
-
-.stress-stat {
-    background: var(--accent);
-}
-
-.stat-box span {
-    display: block;
-    font-size: 1.9rem;
-    font-weight: 800;
-}
-
-.stat-box small {
-    font-size: 0.84rem;
-    opacity: 0.95;
-}
-
 .table-responsive {
     overflow-x: auto;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
 }
 
 .result-table {
@@ -658,10 +616,10 @@ h2 {
 
 .result-table th,
 .result-table td {
-    padding: 10px 11px;
-    border-bottom: 1px solid var(--border);
+    padding: 10px 9px;
+    border: 1px solid var(--border);
     text-align: left;
-    vertical-align: top;
+    vertical-align: middle;
 }
 
 .result-table th {
@@ -669,17 +627,35 @@ h2 {
     font-weight: 700;
 }
 
-.pill-cat {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 99px;
-    font-size: 0.78rem;
-    font-weight: 700;
+.matrix-table th,
+.matrix-table td {
+    text-align: center;
 }
 
-.cat-high { background: #e4f3ec; color: #1e563e; }
-.cat-mid  { background: #fdf3e7; color: #9c5b14; }
-.cat-low  { background: #fae8e8; color: #8f2d2d; }
+.matrix-table thead tr:first-child th {
+    background: #e2ece7;
+    color: #1b362d;
+    font-size: 0.92rem;
+}
+
+.matrix-table thead tr.sub-th th {
+    background: #f3f7f5;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.matrix-table tbody td {
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 14px 8px;
+    background: #ffffff;
+}
+
+.matrix-table tbody td.total-cell {
+    background: #e8f3ee;
+    color: var(--primary-hover);
+    font-size: 1.15rem;
+}
 
 .db-banner {
     padding: 12px;
@@ -705,7 +681,7 @@ h2 {
     .stress-scale { grid-template-columns: 1fr; }
     .stress-card { flex-direction: row; justify-content: flex-start; gap: 12px; text-align: left; padding: 12px; }
     .stress-emoji { margin-bottom: 0; font-size: 1.6rem; }
-    .identity-grid, .summary-cards { grid-template-columns: 1fr; }
+    .identity-grid { grid-template-columns: 1fr; }
     .stroop-word { font-size: 2.4rem; padding: 12px 20px; }
     .memory-card .icon-main { font-size: 1.8rem; }
 }

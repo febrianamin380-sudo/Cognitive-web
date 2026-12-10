@@ -15,17 +15,17 @@ const state = {
         waktuTidur: 0,
         belanjaMakan: 0
     },
-    currentStage: 0,    // 0: Memori (10), 1: Stroop (10), 2: Persepsi (10), 3: Koordinasi (10), 4: Stress Meter (1)
+    currentStage: 0,    // 0: HA (10), 1: HB (10), 2: LP (10), 3: MP (10), 4: Stress Meter (1)
     currentQuestion: 0, // 0..9 untuk tahap 0-3, 0 untuk tahap 4
     answered: false,
     questionStartTime: 0,
     stressLevel: null,
     stressLabel: '',
     scores: [
-        { name: '1. Memori Visual (Tebak Gambar)', total: 10, correct: 0, times: [] },
-        { name: '2. Inhibisi Kognitif (Stroop Test)', total: 10, correct: 0, times: [] },
-        { name: '3. Persepsi Visual (Balapan Labirin)', total: 10, correct: 0, times: [] },
-        { name: '4. Koordinasi Mata (Kelok & Labirin)', total: 10, correct: 0, times: [] }
+        { code: 'HA', name: 'Hafalan Angka / Visual (Tebak Gambar)', total: 10, correct: 0, times: [] },
+        { code: 'HB', name: 'Hafalan Wujud Benda / Warna (Stroop Test)', total: 10, correct: 0, times: [] },
+        { code: 'LP', name: 'Logika Perintah / Persepsi (Balapan Labirin)', total: 10, correct: 0, times: [] },
+        { code: 'MP', name: 'Motorik Mengikuti Alur (Kelok & Labirin)', total: 10, correct: 0, times: [], outOfBounds: 0, incomplete: 0 }
     ]
 };
 
@@ -33,10 +33,10 @@ const state = {
 const MODULE_BRIEFINGS = [
     {
         badge: 'Tahap 1 dari 5 • Motion Penjelasan (30 Detik)',
-        title: 'Penjelasan Soal 1: Interval Tebak Gambar',
+        title: 'Penjelasan Soal 1 (HA): Interval Tebak Gambar',
         subtitle: 'Simak simulasi cara kerja memori visual selama 30 detik sebelum soal dimulai.',
         html: `
-            <p>Modul ini mengukur <strong>daya ingat jangka pendek</strong> dan <strong>atensi visual</strong> Anda:</p>
+            <p>Modul <strong>HA (Hafalan Angka / Visual)</strong> mengukur daya ingat jangka pendek Anda:</p>
             <ul>
                 <li>Terdapat <strong>10 soal</strong> acak yang berbeda untuk setiap peserta.</li>
                 <li>Setiap soal memperlihatkan <strong>6 gambar selama 15 detik</strong>, lalu tertutup otomatis.</li>
@@ -46,10 +46,10 @@ const MODULE_BRIEFINGS = [
     },
     {
         badge: 'Break 30 Detik • Motion Penjelasan Tahap 2',
-        title: 'Istirahat & Penjelasan Soal 2: Stroop Test',
+        title: 'Istirahat & Penjelasan Soal 2 (HB): Stroop Test',
         subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi Stroop Color-Word Test.',
         html: `
-            <p>Modul ini menguji <strong>kemampuan bahasa</strong>, <strong>kecepatan berpikir</strong>, dan <strong>kontrol fokus</strong>:</p>
+            <p>Modul <strong>HB (Hafalan Wujud Benda / Warna)</strong> menguji kontrol atensi dan kecepatan berpikir:</p>
             <ul>
                 <li>Terdapat <strong>10 soal</strong> acak dengan batas waktu <strong>15 detik</strong> per soal.</li>
                 <li>Muncul nama warna (contoh: tulisan <em>"BIRU"</em>) dengan warna tinta berbeda (tinta <em>MERAH</em>).</li>
@@ -59,10 +59,10 @@ const MODULE_BRIEFINGS = [
     },
     {
         badge: 'Break 30 Detik • Motion Penjelasan Tahap 3',
-        title: 'Istirahat & Penjelasan Soal 3: Persepsi Visual Labirin',
+        title: 'Istirahat & Penjelasan Soal 3 (LP): Persepsi Visual Labirin',
         subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi balapan bola di lintasan labirin.',
         html: `
-            <p>Modul ini menguji <strong>kemampuan pemecahan masalah spasial</strong> (jarak & kecepatan):</p>
+            <p>Modul <strong>LP (Logika Perintah / Persepsi Visual)</strong> menguji estimasi jarak dan kecepatan:</p>
             <ul>
                 <li>Terdapat <strong>10 soal</strong> berurutan dengan waktu <strong>45 detik</strong> per soal.</li>
                 <li>Dimulai dari <strong>3 bola</strong> pada soal ke-1, bertambah +1 tiap soal hingga <strong>maksimal 5 lintasan</strong>.</li>
@@ -72,13 +72,14 @@ const MODULE_BRIEFINGS = [
     },
     {
         badge: 'Break 30 Detik • Motion Penjelasan Tahap 4',
-        title: 'Istirahat & Penjelasan Soal 4: Koordinasi Mata-Tangan',
+        title: 'Istirahat & Penjelasan Soal 4 (MP): Motorik Mengikuti Alur',
         subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi penelusuran jalur.',
         html: `
-            <p>Modul ini menguji <strong>konsentrasi berkelanjutan</strong> dan ketelitian gerak kursor/jari:</p>
+            <p>Modul <strong>MP (Motorik Mengikuti Alur)</strong> mengukur koordinasi mata-tangan dan ketelitian:</p>
             <ul>
                 <li>Terdiri dari <strong>3 soal jalur berkelok</strong> (<strong>45 detik</strong>/soal) dan <strong>7 soal jalur labirin</strong> (<strong>60 detik</strong>/soal).</li>
-                <li>Klik/sentuh titik <strong>START (Hijau)</strong> lalu geser menuju <strong>END (Biru)</strong> tanpa menyentuh dinding pembatas.</li>
+                <li>Klik/sentuh titik <strong>START (Hijau)</strong> lalu geser menuju <strong>END (Biru)</strong> tanpa keluar jalur.</li>
+                <li>Sistem mencatat <strong>waktu tempuh (detik)</strong>, <strong>jumlah keluar jalur</strong>, dan <strong>lintasan tidak selesai</strong>.</li>
             </ul>
         `
     },
@@ -127,6 +128,7 @@ let activeTimers = [];
 let activeRaf = null;
 let motionRaf = null;
 let latestPayload = null;
+let summaryMetrics = null;
 
 function clearAllTimers() {
     activeTimers.forEach(id => clearInterval(id));
@@ -202,16 +204,14 @@ function runMotionGraphic(stageIdx) {
     }
 
     function animate(now) {
-        const t = (now - startTime) / 1000; // detik berjalan
-        const loop = t % 6; // siklus animasi tutorial 6 detik berulang
+        const t = (now - startTime) / 1000;
+        const loop = t % 6;
         ctx.clearRect(0, 0, w, h);
 
-        // Latar lembut
         ctx.fillStyle = '#f4f8f6';
         ctx.fillRect(0, 0, w, h);
 
         if (stageIdx === 0) {
-            // MOTION 1: Simulasi Tebak Gambar (Lihat 6 kotak -> Tutup -> Klik target)
             const icons = ['🌿', '🧭', '🔑', '💡', '📷', '🍎'];
             const startX = 165;
             const startY = 24;
@@ -256,7 +256,6 @@ function runMotionGraphic(stageIdx) {
                 ctx.fillText(label, bx + size / 2, by + size / 2 + 8);
             });
 
-            // Kursor animasi mengklik kotak #3
             if (loop >= 3.2) {
                 const p = Math.min(1, (loop - 3.2) / 1.0);
                 const cx = 460 - p * 115;
@@ -268,7 +267,6 @@ function runMotionGraphic(stageIdx) {
             }
 
         } else if (stageIdx === 1) {
-            // MOTION 2: Simulasi Stroop Test (Kata BIRU bertinta MERAH -> Pilih MERAH)
             ctx.fillStyle = '#2d6a5b';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
@@ -276,7 +274,7 @@ function runMotionGraphic(stageIdx) {
 
             drawRoundedBox(w / 2 - 110, 42, 220, 64, 12, '#ffffff', '#d5dfd9');
             ctx.font = '900 34px sans-serif';
-            ctx.fillStyle = '#c0392b'; // Tinta Merah
+            ctx.fillStyle = '#c0392b';
             ctx.fillText('BIRU', w / 2, 85);
 
             const opts = ['BIRU', 'MERAH', 'HIJAU'];
@@ -297,7 +295,6 @@ function runMotionGraphic(stageIdx) {
             }
 
         } else if (stageIdx === 2) {
-            // MOTION 3: Simulasi Balapan Bola Labirin + Zona Prediksi
             ctx.fillStyle = '#2d6a5b';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
@@ -333,7 +330,6 @@ function runMotionGraphic(stageIdx) {
                 }
             });
 
-            // Zona Penutup
             if (loop <= 4.6) {
                 ctx.fillStyle = 'rgba(71, 88, 79, 0.92)';
                 ctx.fillRect(400, 42, 185, 152);
@@ -346,7 +342,6 @@ function runMotionGraphic(stageIdx) {
                 ctx.fillText('✔ Bola #2 mencapai garis FINISH lebih dahulu!', w / 2, 212);
             }
 
-            // Garis Finish
             ctx.beginPath();
             ctx.strokeStyle = '#2e7d5b';
             ctx.lineWidth = 3;
@@ -355,7 +350,6 @@ function runMotionGraphic(stageIdx) {
             ctx.stroke();
 
         } else if (stageIdx === 3) {
-            // MOTION 4: Simulasi Menarik Garis dari START ke END tanpa menyentuh dinding
             ctx.fillStyle = '#2d6a5b';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
@@ -363,7 +357,6 @@ function runMotionGraphic(stageIdx) {
 
             drawRoundedBox(70, 42, 520, 155, 10, '#e3e9e5', '#cbd6cf');
 
-            // Jalur putih
             ctx.beginPath();
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 34;
@@ -374,7 +367,6 @@ function runMotionGraphic(stageIdx) {
             ctx.lineTo(540, 155);
             ctx.stroke();
 
-            // Jejak animasi
             const prog = Math.min(1, loop / 4.5);
             ctx.beginPath();
             ctx.strokeStyle = '#2d6a5b';
@@ -392,7 +384,6 @@ function runMotionGraphic(stageIdx) {
             }
             ctx.stroke();
 
-            // START & END
             ctx.beginPath(); ctx.fillStyle = '#2e7d5b'; ctx.arc(110, 85, 12, 0, Math.PI * 2); ctx.fill();
             ctx.beginPath(); ctx.fillStyle = '#3b7a9e'; ctx.arc(540, 155, 12, 0, Math.PI * 2); ctx.fill();
 
@@ -403,7 +394,6 @@ function runMotionGraphic(stageIdx) {
             }
 
         } else {
-            // MOTION 5: Simulasi Stress Meter 5 Level
             ctx.fillStyle = '#2d6a5b';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
@@ -445,7 +435,6 @@ function showStageBriefing(stageIdx) {
     stageLabel.textContent = `Tahap ${stageIdx + 1} dari 5`;
     questionCounter.textContent = stageIdx === 0 ? 'Penjelasan 30d' : 'Break & Penjelasan 30d';
 
-    // Jalankan Motion Graphic + Countdown 30 detik pada semua tahap (1 s.d. 5)
     runMotionGraphic(stageIdx);
 
     let breakLeft = 30;
@@ -516,7 +505,7 @@ function lockNext() {
     feedbackMsg.className = 'feedback hidden';
 }
 
-function completeQuestion(isCorrect, customMessage, skipScoreRecording = false) {
+function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, motorFailReason = null) {
     if (state.answered) return;
     state.answered = true;
     clearAllTimers();
@@ -524,7 +513,16 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false) 
     if (!skipScoreRecording && state.currentStage < 4) {
         const elapsed = parseFloat(((performance.now() - state.questionStartTime) / 1000).toFixed(2));
         state.scores[state.currentStage].times.push(elapsed);
-        if (isCorrect) state.scores[state.currentStage].correct++;
+        if (isCorrect) {
+            state.scores[state.currentStage].correct++;
+        } else if (state.currentStage === 3) {
+            // Catat penyebab kegagalan pada modul MP (Motorik Mengikuti Alur)
+            if (motorFailReason === 'out_of_bounds') {
+                state.scores[3].outOfBounds++;
+            } else {
+                state.scores[3].incomplete++;
+            }
+        }
     }
 
     feedbackMsg.textContent = customMessage;
@@ -532,7 +530,7 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false) 
     feedbackMsg.classList.remove('hidden');
 
     if (state.currentStage === 4) {
-        nextBtn.textContent = 'Lihat & Unduh Laporan Fungsi Otak →';
+        nextBtn.textContent = 'Lihat & Unduh Laporan Hasil Tes →';
     } else if (state.currentQuestion === 9) {
         nextBtn.textContent = 'Selesai Modul & Lanjut Break 30 Detik →';
     } else {
@@ -567,7 +565,7 @@ function loadQuestion() {
 }
 
 /* ==========================================================================
-   SOAL 1: TEBAK GAMBAR (6 Gambar selama 15 Detik, 10 Soal Acak Unik)
+   SOAL 1 (HA): TEBAK GAMBAR (6 Gambar selama 15 Detik, 10 Soal Acak Unik)
    ========================================================================== */
 const MEMORY_SYMBOL_BANK = [
     { icon: '🌿', label: 'Daun' }, { icon: '🪴', label: 'Tanaman' }, { icon: '🌊', label: 'Ombak' },
@@ -583,7 +581,7 @@ const MEMORY_SYMBOL_BANK = [
 ];
 
 function renderMemoryTest(qIdx) {
-    testTitle.textContent = 'Soal 1: Interval Tebak Gambar';
+    testTitle.textContent = 'Soal 1 (HA): Interval Tebak Gambar';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • Hafalkan 15 Detik`;
     testInstruction.textContent = 'Amati posisi ke-6 gambar berikut selama 15 detik. Setelah tertutup, pilih kotak tempat gambar target berada.';
 
@@ -634,10 +632,10 @@ function renderMemoryTest(qIdx) {
 }
 
 /* ==========================================================================
-   SOAL 2: STROOP TEST (10 Soal Randomize, Batas Waktu 15 Detik)
+   SOAL 2 (HB): STROOP TEST (10 Soal Randomize, Batas Waktu 15 Detik)
    ========================================================================== */
 function renderStroopTest(qIdx) {
-    testTitle.textContent = 'Soal 2: Stroop Color-Word Test';
+    testTitle.textContent = 'Soal 2 (HB): Stroop Color-Word Test';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • Batas 15 Detik`;
     testInstruction.textContent = 'Pilih WARNA TINTA dari tulisan di bawah ini (Abaikan arti katanya!).';
 
@@ -699,11 +697,11 @@ function renderStroopTest(qIdx) {
 }
 
 /* ==========================================================================
-   SOAL 3: PERSEPSI VISUAL BALAPAN LABIRIN (3 -> 4 -> Max 5 Lintasan, 45 Detik)
+   SOAL 3 (LP): PERSEPSI VISUAL BALAPAN LABIRIN (3 -> 4 -> Max 5 Lintasan, 45 Detik)
    ========================================================================== */
 function renderVisualPerceptionMaze(qIdx) {
     const ballCount = Math.min(5, 3 + qIdx);
-    testTitle.textContent = 'Soal 3: Persepsi Visual Jarak & Kecepatan Labirin';
+    testTitle.textContent = 'Soal 3 (LP): Persepsi Visual Jarak & Kecepatan Labirin';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${ballCount} Lintasan Labirin • 45 Detik`;
     testInstruction.textContent = `Amati ${ballCount} bola yang bergerak di dalam lintasan labirin. Bola akan tertutup zona prediksi sebelum garis finish—tebak bola nomor berapa yang mencapai FINISH lebih dulu!`;
 
@@ -885,17 +883,17 @@ function renderVisualPerceptionMaze(qIdx) {
 }
 
 /* ==========================================================================
-   SOAL 4: KOORDINASI MATA-TANGAN (3 Jalur Berkelok [45s] + 7 Labirin [60s])
+   SOAL 4 (MP): MOTORIK MENGIKUTI ALUR (3 Kelok [45s] + 7 Labirin [60s])
    ========================================================================== */
 function renderMotorCoordination(qIdx) {
     const isMaze = qIdx >= 3; // Soal 0,1,2 = Jalur Berkelok (3 soal); Soal 3..9 = Labirin (7 soal)
     const timeLimit = isMaze ? 60 : 45;
 
     testTitle.textContent = isMaze
-        ? 'Soal 4: Koordinasi Mata-Tangan (Jalur Labirin)'
-        : 'Soal 4: Koordinasi Mata-Tangan (Jalur Berkelok)';
+        ? 'Soal 4 (MP): Motorik Mengikuti Alur (Jalur Labirin)'
+        : 'Soal 4 (MP): Motorik Mengikuti Alur (Jalur Berkelok)';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • Batas ${timeLimit} Detik`;
-    testInstruction.textContent = 'Sentuh/klik titik HIJAU (START), lalu geser kursor/jari mengikuti jalur hingga titik BIRU (FINISH) tanpa menyentuh dinding pembatas!';
+    testInstruction.textContent = 'Sentuh/klik titik HIJAU (START), lalu geser kursor/jari mengikuti jalur hingga titik BIRU (FINISH) tanpa keluar jalur!';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'canvas-wrapper';
@@ -1054,7 +1052,7 @@ function renderMotorCoordination(qIdx) {
         if (!isInsidePath(pos)) {
             isDragging = false;
             renderTrack('#c04848');
-            completeQuestion(false, 'Keluar garis! Kursor/jari menyentuh batas luar lintasan.');
+            completeQuestion(false, 'Keluar jalur! Kursor/jari menyentuh batas luar lintasan.', false, 'out_of_bounds');
             return;
         }
 
@@ -1065,7 +1063,7 @@ function renderMotorCoordination(qIdx) {
         if (!isDragging || state.answered) return;
         isDragging = false;
         renderTrack('#c04848');
-        completeQuestion(false, 'Terputus! Kursor/jari terlepas sebelum mencapai titik END.');
+        completeQuestion(false, 'Lintasan tidak selesai! Kursor/jari terlepas sebelum titik END.', false, 'incomplete');
     }
 
     canvas.addEventListener('mousedown', onStart);
@@ -1078,7 +1076,7 @@ function renderMotorCoordination(qIdx) {
     startCountdown(timeLimit, () => {
         if (!state.answered) {
             isDragging = false;
-            completeQuestion(false, `Waktu habis (${timeLimit} detik)!`);
+            completeQuestion(false, `Waktu habis (${timeLimit} detik)! Lintasan tidak selesai.`, false, 'incomplete');
         }
     });
 }
@@ -1130,14 +1128,8 @@ function renderStressMeter() {
 }
 
 /* ==========================================================================
-   KALKULASI PROFIL 5 ASPEK FUNGSI OTAK, SIMPAN SUPABASE & UNDUH PDF
+   KALKULASI REKAPITULASI HA, HB, LP, MP, TOTAL SKOR & UNDUH PDF
    ========================================================================== */
-function classifyAspect(score) {
-    if (score >= 80) return { label: 'Sangat Baik', cls: 'cat-high' };
-    if (score >= 60) return { label: 'Baik / Cukup', cls: 'cat-mid' };
-    return { label: 'Perlu Latihan', cls: 'cat-low' };
-}
-
 async function finishAllTests() {
     testScreen.classList.add('hidden');
     resultScreen.classList.remove('hidden');
@@ -1150,97 +1142,82 @@ async function finishAllTests() {
     document.getElementById('report-date').textContent = `Waktu Pengujian: ${nowStr}`;
 
     document.getElementById('result-identity').innerHTML = `
-        <div><strong>Nama:</strong> ${p.nama}</div>
+        <div><strong>Nama Lengkap:</strong> ${p.nama}</div>
         <div><strong>NIM:</strong> ${p.nim}</div>
         <div><strong>Usia / Gender:</strong> ${p.usia} Tahun / ${p.gender}</div>
-        <div><strong>Waktu Tidur:</strong> ${p.waktuTidur} Jam</div>
+        <div><strong>Waktu Tidur Semalam:</strong> ${p.waktuTidur} Jam</div>
         <div><strong>Belanja Makan Harian:</strong> Rp ${p.belanjaMakan.toLocaleString('id-ID')}</div>
-        <div><strong>Stress Meter:</strong> Level ${state.stressLevel}</div>
+        <div><strong>Stress Meter:</strong> ${state.stressLabel}</div>
     `;
 
-    const tbody = document.getElementById('result-tbody');
-    tbody.innerHTML = '';
-
-    const avgTimes = [];
-
-    state.scores.forEach(item => {
-        const avg = item.times.length
+    // Hitung Skor & Waktu Tiap Modul
+    const avgTimes = state.scores.map(item =>
+        item.times.length
             ? parseFloat((item.times.reduce((a, b) => a + b, 0) / item.times.length).toFixed(2))
-            : 0.00;
-        avgTimes.push(avg);
-        const acc = Math.round((item.correct / item.total) * 100);
-
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${item.name}</td>
-            <td><strong>${item.correct} / ${item.total}</strong></td>
-            <td>${acc}%</td>
-            <td>${avg.toFixed(2)} detik</td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    // Hitung Skor 5 Aspek Fungsi Otak (Skala 0 - 100)
-    const accMemori = state.scores[0].correct * 10;
-    const accStroop = state.scores[1].correct * 10;
-    const accPersepsi = state.scores[2].correct * 10;
-    const accKoordinasi = state.scores[3].correct * 10;
-
-    const speedBonus = Math.max(0, Math.min(20, Math.round((15 - avgTimes[1]) * 1.5)));
-    const scoreDayaIngat = accMemori;
-    const scoreKecepatanBerpikir = Math.min(100, Math.round((accStroop * 0.5 + accPersepsi * 0.3) + speedBonus));
-    const scorePemecahanMasalah = accPersepsi;
-    const scoreKonsentrasi = Math.round((accKoordinasi * 0.6) + (accMemori * 0.4));
-    const scoreKemampuanBahasa = accStroop;
-
-    const brainAspects = [
-        {
-            name: '1. Daya Ingat (Working Memory)',
-            score: scoreDayaIngat,
-            desc: 'Kemampuan menyimpan dan memanggil kembali informasi visual jangka pendek secara akurat.'
-        },
-        {
-            name: '2. Kecepatan Berpikir (Processing Speed)',
-            score: scoreKecepatanBerpikir,
-            desc: 'Kecepatan otak merespons stimulus visual dan mengambil keputusan di bawah batasan waktu.'
-        },
-        {
-            name: '3. Kemampuan Pemecahan Masalah (Problem Solving)',
-            score: scorePemecahanMasalah,
-            desc: 'Kemampuan menganalisis jalur labirin, memperkirakan jarak, serta memprediksi kecepatan objek.'
-        },
-        {
-            name: '4. Konsentrasi (Sustained Attention)',
-            score: scoreKonsentrasi,
-            desc: 'Ketahanan fokus dan koordinasi mata-tangan dalam menjaga ketelitian pada tugas berkelanjutan.'
-        },
-        {
-            name: '5. Kemampuan Bahasa (Semantic & Verbal Control)',
-            score: scoreKemampuanBahasa,
-            desc: 'Kemampuan memproses simbol kata dan mengendalikan interferensi makna semantik terhadap warna.'
-        }
-    ];
-
-    const brainTbody = document.getElementById('brain-aspects-tbody');
-    brainTbody.innerHTML = '';
-    brainAspects.forEach(asp => {
-        const cat = classifyAspect(asp.score);
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td><strong>${asp.name}</strong></td>
-            <td><strong>${asp.score} / 100</strong></td>
-            <td><span class="pill-cat ${cat.cls}">${cat.label}</span></td>
-            <td>${asp.desc}</td>
-        `;
-        brainTbody.appendChild(tr);
-    });
-
-    const finalScore = Math.round(
-        (scoreDayaIngat + scoreKecepatanBerpikir + scorePemecahanMasalah + scoreKonsentrasi + scoreKemampuanBahasa) / 5
+            : 0.00
     );
-    document.getElementById('total-score').textContent = finalScore;
-    document.getElementById('final-stress-level').textContent = `Level ${state.stressLevel}`;
-    document.getElementById('final-stress-label').textContent = state.stressLabel.replace(/^Level \d+ /, '');
+
+    const mpTotalSeconds = parseFloat(
+        state.scores[3].times.reduce((a, b) => a + b, 0).toFixed(2)
+    );
+
+    const scoreHA = state.scores[0].correct; // 0-10
+    const scoreHB = state.scores[1].correct; // 0-10
+    const scoreLP = state.scores[2].correct; // 0-10
+    const totalKognitif = scoreHA + scoreHB + scoreLP; // HA + HB + LP (0-30)
+
+    const mpOutOfBounds = state.scores[3].outOfBounds;
+    const mpIncomplete = state.scores[3].incomplete;
+
+    summaryMetrics = {
+        scoreHA,
+        scoreHB,
+        scoreLP,
+        totalKognitif,
+        mpTotalSeconds,
+        mpAvgSeconds: avgTimes[3],
+        mpOutOfBounds,
+        mpIncomplete
+    };
+
+    // Isi Tabel Rekapitulasi Matriks (HA, HB, LP, MP, Total Skor Kognitif)
+    const matrixTbody = document.getElementById('matrix-result-tbody');
+    matrixTbody.innerHTML = `
+        <tr>
+            <td>${scoreHA}</td>
+            <td>${scoreHB}</td>
+            <td>${scoreLP}</td>
+            <td>${mpTotalSeconds.toFixed(2)} dtk<br><small style="font-weight:normal;color:#55665d;">(Rata-rata: ${avgTimes[3].toFixed(2)} dtk)</small></td>
+            <td>${mpOutOfBounds}</td>
+            <td>${mpIncomplete}</td>
+            <td class="total-cell">${totalKognitif} / 30</td>
+        </tr>
+    `;
+
+    // Isi Tabel Detail Tambahan
+    const extraTbody = document.getElementById('extra-detail-tbody');
+    extraTbody.innerHTML = `
+        <tr>
+            <td><strong>Rata-rata Waktu Respon HA (Tebak Gambar)</strong></td>
+            <td>${avgTimes[0].toFixed(2)} detik</td>
+        </tr>
+        <tr>
+            <td><strong>Rata-rata Waktu Respon HB (Stroop Test)</strong></td>
+            <td>${avgTimes[1].toFixed(2)} detik</td>
+        </tr>
+        <tr>
+            <td><strong>Rata-rata Waktu Respon LP (Persepsi Labirin)</strong></td>
+            <td>${avgTimes[2].toFixed(2)} detik</td>
+        </tr>
+        <tr>
+            <td><strong>Lintasan MP Berhasil Diselesaikan</strong></td>
+            <td>${state.scores[3].correct} dari 10 lintasan</td>
+        </tr>
+        <tr>
+            <td><strong>Evaluasi Stress Meter (Pasca-Tes)</strong></td>
+            <td>${state.stressLabel}</td>
+        </tr>
+    `;
 
     latestPayload = {
         nama: p.nama,
@@ -1249,20 +1226,20 @@ async function finishAllTests() {
         gender: p.gender,
         waktu_tidur: p.waktuTidur,
         belanja_makan: p.belanjaMakan,
-        skor_memori: state.scores[0].correct,
-        skor_stroop: state.scores[1].correct,
-        skor_persepsi: state.scores[2].correct,
+        skor_memori: scoreHA,
+        skor_stroop: scoreHB,
+        skor_persepsi: scoreLP,
         skor_koordinasi: state.scores[3].correct,
-        skor_total: finalScore,
+        skor_total: totalKognitif,
         waktu_memori: avgTimes[0],
         waktu_stroop: avgTimes[1],
         waktu_persepsi: avgTimes[2],
-        waktu_koordinasi: avgTimes[3],
+        waktu_koordinasi: mpTotalSeconds,
         level_stres: state.stressLevel,
         keterangan_stres: state.stressLabel,
         detail_percobaan: {
             modul: state.scores,
-            aspek_fungsi_otak: brainAspects
+            rekap_matriks: summaryMetrics
         }
     };
 
@@ -1272,7 +1249,7 @@ async function finishAllTests() {
 async function uploadToSupabase() {
     const dbBox = document.getElementById('db-status-box');
     dbBox.style.color = '#9c5b14';
-    dbBox.textContent = '⏳ Menyimpan hasil pengujian & profil fungsi otak ke Supabase...';
+    dbBox.textContent = '⏳ Menyimpan hasil pengujian ke Supabase...';
 
     const { error } = await supabaseClient
         .from('hasil_tes_kognitif_v2')
@@ -1283,148 +1260,159 @@ async function uploadToSupabase() {
         dbBox.innerHTML = `❌ Gagal menyimpan ke database (${error.message}) <br><button type="button" class="btn btn-outline" style="margin-top:8px;padding:6px 12px;font-size:0.85rem;" onclick="uploadToSupabase()">Coba Kirim Ulang</button>`;
     } else {
         dbBox.style.color = '#1e563e';
-        dbBox.textContent = '✅ Seluruh data pengujian, demografi, dan profil fungsi otak berhasil tersimpan.';
+        dbBox.textContent = '✅ Seluruh data pengujian (HA, HB, LP, MP, dan Stress Meter) berhasil tersimpan.';
     }
 }
 
-// Unduh Laporan PDF Profil Fungsi Otak (Metode Vektor jsPDF - Anti Blank)
+// ==========================================================================
+// UNDUH LAPORAN PDF (FORMAT TABEL HA, HB, LP, MP, TOTAL SKOR KOGNITIF)
+// ==========================================================================
 document.getElementById('download-pdf-btn').addEventListener('click', () => {
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+    // Menggunakan A4 Landscape agar 7 kolom tabel matriks terbaca lebar & rapi
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
     const p = state.participant;
+    const m = summaryMetrics;
     const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
 
-    // Header Laporan
+    // Header Hijau Ergonomis
     doc.setFillColor(45, 106, 91);
-    doc.rect(0, 0, 210, 28, 'F');
+    doc.rect(0, 0, 297, 24, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(15);
-    doc.text('LAPORAN EVALUASI KOGNITIF & PROFIL FUNGSI OTAK', 14, 13);
+    doc.setFontSize(14);
+    doc.text('LAPORAN HASIL PENGUJIAN KOGNITIF & MOTORIK — LABORATORIUM ERGONOMI', 14, 11);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
-    doc.text(`Laboratorium Ergonomi  |  Waktu Pengujian: ${nowStr}`, 14, 21);
+    doc.text(`Waktu Pengujian: ${nowStr}`, 14, 18);
 
-    // Deskripsi Singkat
-    doc.setTextColor(60, 70, 65);
-    doc.setFontSize(9.5);
-    const introText = 'Tes ini digunakan untuk menilai potensi intelektual dan bagaimana seseorang memproses informasi melalui lima aspek utama fungsi kognitif otak.';
-    const splitIntro = doc.splitTextToSize(introText, 182);
-    doc.text(splitIntro, 14, 36);
-
-    // Kotak Identitas Peserta
+    // Kotak Identitas Responden
     doc.setFillColor(243, 246, 244);
     doc.setDrawColor(213, 223, 217);
-    doc.roundedRect(14, 46, 182, 32, 3, 3, 'FD');
+    doc.roundedRect(14, 30, 269, 24, 2.5, 2.5, 'FD');
 
     doc.setTextColor(30, 41, 35);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text(`Nama Lengkap : ${p.nama}`, 18, 37);
+    doc.text(`NIM                  : ${p.nim}`, 18, 44);
+    doc.text(`Usia / Gender   : ${p.usia} Tahun / ${p.gender}`, 18, 51);
+
+    doc.text(`Waktu Tidur Semalam : ${p.waktuTidur} Jam`, 155, 37);
+    doc.text(`Belanja Makan Harian : Rp ${p.belanjaMakan.toLocaleString('id-ID')}`, 155, 44);
+    doc.text(`Stress Meter               : ${state.stressLabel}`, 155, 51);
+
+    // Judul Tabel Matriks
+    doc.setTextColor(45, 106, 91);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.text('REKAPITULASI SKOR KOGNITIF & PERFORMA MOTORIK', 14, 65);
+
+    // Definisi Koordinat 7 Kolom Tabel (Total Lebar = 269 mm, mulai X = 14)
+    const startX = 14;
+    const topY = 69;
+    const cols = [
+        { w: 34, title1: 'HA', title2: 'Hafalan Angka', sub: 'Skor (0-10)', val: `${m.scoreHA}` },
+        { w: 36, title1: 'HB', title2: 'Hafalan Wujud Benda', sub: 'Skor (0-10)', val: `${m.scoreHB}` },
+        { w: 34, title1: 'LP', title2: 'Logika Perintah', sub: 'Skor (0-10)', val: `${m.scoreLP}` },
+        { w: 38, title1: 'MP', title2: 'Motorik Mengikuti Alur', sub: 'Waktu (detik)', val: `${m.mpTotalSeconds.toFixed(2)} dtk` },
+        { w: 40, title1: '', title2: '', sub: 'Jumlah Keluar Jalur', val: `${m.mpOutOfBounds}` },
+        { w: 43, title1: '', title2: '', sub: 'Lintasan Tidak Selesai', val: `${m.mpIncomplete}` },
+        { w: 44, title1: 'Total Skor Kognitif', title2: '(HA + HB + LP)', sub: 'Skor (0-30)', val: `${m.totalKognitif}` }
+    ];
+
+    const hRow1 = 13;
+    const hRow2 = 9;
+    const hRow3 = 14;
+
+    // Gambar Header Baris 1 (Judul Utama & Merge MP)
+    let curX = startX;
+    doc.setDrawColor(180, 195, 187);
+    doc.setLineWidth(0.3);
+
+    // Kolom 0, 1, 2 (HA, HB, LP)
+    for (let i = 0; i < 3; i++) {
+        doc.setFillColor(226, 236, 231);
+        doc.rect(curX, topY, cols[i].w, hRow1, 'FD');
+        doc.setTextColor(27, 54, 45);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.text(cols[i].title1, curX + cols[i].w / 2, topY + 5.5, { align: 'center' });
+        doc.setFontSize(8);
+        doc.text(cols[i].title2, curX + cols[i].w / 2, topY + 10.5, { align: 'center' });
+        curX += cols[i].w;
+    }
+
+    // Kolom 3..5 digabung (MP Motorik Mengikuti Alur)
+    const mpWidth = cols[3].w + cols[4].w + cols[5].w;
+    doc.setFillColor(226, 236, 231);
+    doc.rect(curX, topY, mpWidth, hRow1, 'FD');
+    doc.setTextColor(27, 54, 45);
+    doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.setFont('helvetica', 'bold');
-    doc.text(`Nama Lengkap : ${p.nama}`, 18, 54);
-    doc.text(`NIM                  : ${p.nim}`, 18, 61);
-    doc.text(`Usia / Gender   : ${p.usia} Tahun / ${p.gender}`, 18, 68);
+    doc.text('MP — Motorik Mengikuti Alur', curX + mpWidth / 2, topY + 8, { align: 'center' });
+    curX += mpWidth;
 
-    doc.text(`Waktu Tidur     : ${p.waktuTidur} Jam`, 112, 54);
-    doc.text(`Belanja Makan : Rp ${p.belanjaMakan.toLocaleString('id-ID')}`, 112, 61);
-    doc.text(`Stress Meter    : Level ${state.stressLevel}`, 112, 68);
-
-    // Ringkasan Skor Total & Stress Meter
-    const finalScore = document.getElementById('total-score').textContent;
-    doc.setFillColor(45, 106, 91);
-    doc.roundedRect(14, 84, 88, 22, 3, 3, 'F');
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(16);
-    doc.text(`${finalScore} / 100`, 58, 94, { align: 'center' });
+    // Kolom 6 (Total Skor Kognitif)
+    doc.setFillColor(214, 232, 224);
+    doc.rect(curX, topY, cols[6].w, hRow1, 'FD');
+    doc.setFontSize(9.5);
+    doc.text(cols[6].title1, curX + cols[6].w / 2, topY + 5.5, { align: 'center' });
     doc.setFontSize(8.5);
-    doc.text('Indeks Potensi Kognitif Total', 58, 101, { align: 'center' });
+    doc.text(cols[6].title2, curX + cols[6].w / 2, topY + 10.5, { align: 'center' });
 
-    doc.setFillColor(59, 122, 158);
-    doc.roundedRect(108, 84, 88, 22, 3, 3, 'F');
-    doc.setFontSize(13);
-    doc.text(`Level ${state.stressLevel}`, 152, 94, { align: 'center' });
-    doc.setFontSize(8.5);
-    const shortStress = state.stressLabel.replace(/^Level \d+ /, '');
-    doc.text(shortStress, 152, 101, { align: 'center' });
-
-    // Bagian 1: Tabel 5 Aspek Fungsi Otak
-    let y = 116;
-    doc.setTextColor(45, 106, 91);
-    doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11.5);
-    doc.text('A. Profil Skor Aspek Fungsi Otak', 14, y);
-    y += 5;
-
-    doc.setFillColor(230, 239, 233);
-    doc.rect(14, y, 182, 8, 'F');
-    doc.setTextColor(30, 41, 35);
-    doc.setFontSize(9);
-    doc.text('Aspek Fungsi Otak', 16, y + 5.5);
-    doc.text('Skor', 86, y + 5.5);
-    doc.text('Kategori', 105, y + 5.5);
-    doc.text('Keterangan Pemrosesan Informasi', 132, y + 5.5);
-    y += 12;
-
-    const aspects = latestPayload.detail_percobaan.aspek_fungsi_otak;
-    aspects.forEach((asp) => {
-        const cat = classifyAspect(asp.score).label;
-        const nameLines = doc.splitTextToSize(asp.name, 66);
-        const descLines = doc.splitTextToSize(asp.desc, 62);
-        const rowH = Math.max(nameLines.length, descLines.length) * 4.5 + 4;
-
+    // Gambar Header Baris 2 (Sub-Header Parameter)
+    curX = startX;
+    const row2Y = topY + hRow1;
+    cols.forEach((c) => {
+        doc.setFillColor(243, 247, 245);
+        doc.rect(curX, row2Y, c.w, hRow2, 'FD');
+        doc.setTextColor(70, 85, 78);
         doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text(c.sub, curX + c.w / 2, row2Y + 6, { align: 'center' });
+        curX += c.w;
+    });
+
+    // Gambar Baris Data Nilai (Baris 3)
+    curX = startX;
+    const row3Y = row2Y + hRow2;
+    cols.forEach((c, idx) => {
+        if (idx === 6) {
+            doc.setFillColor(232, 243, 238);
+        } else {
+            doc.setFillColor(255, 255, 255);
+        }
+        doc.rect(curX, row3Y, c.w, hRow3, 'FD');
         doc.setTextColor(30, 41, 35);
-        doc.text(nameLines, 16, y);
-        doc.text(`${asp.score}/100`, 86, y);
-        doc.text(cat, 105, y);
-
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(70, 80, 75);
-        doc.text(descLines, 132, y);
-
-        doc.setDrawColor(225, 232, 228);
-        doc.line(14, y + rowH - 2, 196, y + rowH - 2);
-        y += rowH + 2;
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(idx === 6 ? 12 : 11);
+        doc.text(c.val, curX + c.w / 2, row3Y + 9, { align: 'center' });
+        curX += c.w;
     });
 
-    // Bagian 2: Rincian Performa Per Modul
-    y += 6;
+    // Catatan Tambahan Waktu Rata-rata Tiap Modul di Bawah Tabel
+    const noteY = row3Y + hRow3 + 12;
     doc.setTextColor(45, 106, 91);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11.5);
-    doc.text('B. Rincian Performa Modul Pengujian', 14, y);
-    y += 5;
+    doc.setFontSize(10);
+    doc.text('Keterangan Tambahan Performa:', 14, noteY);
 
-    doc.setFillColor(230, 239, 233);
-    doc.rect(14, y, 182, 8, 'F');
-    doc.setTextColor(30, 41, 35);
-    doc.setFontSize(9);
-    doc.text('Modul Pengujian', 16, y + 5.5);
-    doc.text('Benar', 110, y + 5.5);
-    doc.text('Akurasi', 135, y + 5.5);
-    doc.text('Rata-rata Waktu', 162, y + 5.5);
-    y += 12;
-
-    state.scores.forEach((item) => {
-        const avg = item.times.length
+    const avgTimes = state.scores.map(item =>
+        item.times.length
             ? (item.times.reduce((a, b) => a + b, 0) / item.times.length).toFixed(2)
-            : '0.00';
-        const acc = Math.round((item.correct / item.total) * 100);
+            : '0.00'
+    );
 
-        doc.setFont('helvetica', 'normal');
-        doc.text(item.name, 16, y);
-        doc.setFont('helvetica', 'bold');
-        doc.text(`${item.correct} / ${item.total}`, 110, y);
-        doc.setFont('helvetica', 'normal');
-        doc.text(`${acc}%`, 135, y);
-        doc.text(`${avg} detik`, 162, y);
+    doc.setTextColor(60, 70, 65);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.text(`• Rata-rata waktu respon HA (Tebak Gambar): ${avgTimes[0]} detik  |  HB (Stroop Test): ${avgTimes[1]} detik  |  LP (Persepsi Labirin): ${avgTimes[2]} detik`, 14, noteY + 7);
+    doc.text(`• Rata-rata waktu per lintasan MP (Motorik Mengikuti Alur): ${avgTimes[3]} detik (Total akumulasi 10 lintasan: ${m.mpTotalSeconds.toFixed(2)} detik)`, 14, noteY + 13);
+    doc.text(`• Tingkat Stres Subjektif Pasca-Tes: ${state.stressLabel}`, 14, noteY + 19);
 
-        doc.setDrawColor(225, 232, 228);
-        doc.line(14, y + 3, 196, y + 3);
-        y += 8;
-    });
-
-    const filename = `Laporan_Fungsi_Otak_${p.nim}_${p.nama.replace(/\s+/g, '_')}.pdf`;
+    const filename = `Hasil_Kognitif_${p.nim}_${p.nama.replace(/\s+/g, '_')}.pdf`;
     doc.save(filename);
 });
 

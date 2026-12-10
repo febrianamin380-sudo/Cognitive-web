@@ -125,60 +125,53 @@
             </div>
         </section>
 
-        <!-- STEP AKHIR: HASIL EVALUASI ASPEK FUNGSI OTAK & PDF -->
+        <!-- STEP AKHIR: HASIL EVALUASI KOGNITIF & UNDUH PDF -->
         <section id="result-screen" class="card hidden">
             <div id="pdf-report-area" class="pdf-container">
                 <div class="pdf-header">
-                    <h2>Laporan Evaluasi Kognitif & Profil Fungsi Otak</h2>
+                    <h2>Laporan Hasil Pengujian Kognitif & Motorik</h2>
                     <p id="report-date" class="report-meta"></p>
                 </div>
 
-                <p class="report-intro">
-                    Tes ini digunakan untuk menilai potensi intelektual dan bagaimana seseorang memproses informasi melalui lima aspek utama fungsi kognitif otak.
-                </p>
-
                 <div id="result-identity" class="identity-grid"></div>
 
-                <div class="summary-cards">
-                    <div class="stat-box primary-stat">
-                        <span id="total-score">0</span>
-                        <small>Indeks Potensi Kognitif (0–100)</small>
-                    </div>
-                    <div class="stat-box stress-stat">
-                        <span id="final-stress-level">-</span>
-                        <small id="final-stress-label">Tingkat Stres Pasca-Tes</small>
-                    </div>
-                </div>
-
-                <!-- Tabel 5 Aspek Fungsi Otak -->
-                <h3 class="section-subtitle">Profil Skor Aspek Fungsi Otak</h3>
+                <!-- Tabel Format Rekapitulasi Praktikum (HA, HB, LP, MP, Total Skor) -->
+                <h3 class="section-subtitle">Rekapitulasi Skor Kognitif & Motorik (HA, HB, LP, MP)</h3>
                 <div class="table-responsive">
-                    <table class="result-table">
+                    <table class="result-table matrix-table">
                         <thead>
                             <tr>
-                                <th>Aspek Fungsi Otak</th>
-                                <th>Skor</th>
-                                <th>Kategori</th>
-                                <th>Keterangan Pemrosesan Informasi</th>
+                                <th>HA<br><small>Hafalan Angka</small></th>
+                                <th>HB<br><small>Hafalan Wujud Benda</small></th>
+                                <th>LP<br><small>Logika Perintah</small></th>
+                                <th colspan="3">MP<br><small>Motorik Mengikuti Alur</small></th>
+                                <th>Total Skor Kognitif<br><small>(HA + HB + LP)</small></th>
+                            </tr>
+                            <tr class="sub-th">
+                                <th>Skor (0–10)</th>
+                                <th>Skor (0–10)</th>
+                                <th>Skor (0–10)</th>
+                                <th>Waktu (detik)</th>
+                                <th>Jumlah Keluar Jalur</th>
+                                <th>Lintasan Tidak Selesai</th>
+                                <th>Skor (0–30)</th>
                             </tr>
                         </thead>
-                        <tbody id="brain-aspects-tbody"></tbody>
+                        <tbody id="matrix-result-tbody"></tbody>
                     </table>
                 </div>
 
-                <!-- Ringkasan Teknis Per Modul -->
-                <h3 class="section-subtitle">Rincian Performa Modul Pengujian</h3>
+                <!-- Ringkasan Tambahan Waktu Rata-rata & Stress Meter -->
+                <h3 class="section-subtitle">Detail Waktu Respon & Evaluasi Subjektif</h3>
                 <div class="table-responsive">
                     <table class="result-table">
                         <thead>
                             <tr>
-                                <th>Modul Pengujian</th>
-                                <th>Benar</th>
-                                <th>Akurasi</th>
-                                <th>Rata-rata Waktu</th>
+                                <th>Parameter</th>
+                                <th>Nilai / Keterangan</th>
                             </tr>
                         </thead>
-                        <tbody id="result-tbody"></tbody>
+                        <tbody id="extra-detail-tbody"></tbody>
                     </table>
                 </div>
             </div>
@@ -186,7 +179,7 @@
             <div id="db-status-box" class="db-banner"></div>
 
             <div class="result-actions">
-                <button id="download-pdf-btn" class="btn btn-primary btn-block">📄 Unduh Laporan Fungsi Otak (PDF)</button>
+                <button id="download-pdf-btn" class="btn btn-primary btn-block">📄 Unduh Laporan Hasil Tes (PDF)</button>
                 <button id="restart-btn" class="btn btn-outline btn-block">Ulangi Tes / Peserta Baru</button>
             </div>
         </section>

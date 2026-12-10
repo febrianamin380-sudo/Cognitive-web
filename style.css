@@ -137,6 +137,12 @@ h2 {
     margin-bottom: 22px;
 }
 
+.subtitle-small {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+}
+
 /* Form Login Grid */
 .form-grid {
     display: grid;
@@ -175,56 +181,64 @@ h2 {
     box-shadow: 0 0 0 3px rgba(45, 106, 91, 0.12);
 }
 
-/* Briefing & Break Screen */
-.briefing-header {
+/* Briefing & Motion Graphic Screen */
+.briefing-top {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 14px;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
 }
 
-.break-box {
+.motion-box {
     width: 100%;
-    background: #e8f1ee;
-    border: 1.5px solid #bdd4cc;
+    background: #f2f6f4;
+    border: 1.5px solid var(--border);
     border-radius: 12px;
-    padding: 16px;
-    text-align: center;
+    overflow: hidden;
+    margin-bottom: 16px;
 }
 
-.break-label {
+#motion-canvas {
+    width: 100%;
+    height: auto;
     display: block;
-    font-weight: 700;
-    color: var(--primary);
-    font-size: 0.95rem;
+    border: none;
+    border-radius: 0;
+    background: #f5f8f6;
 }
 
-.break-countdown {
-    font-size: 2.6rem;
-    font-weight: 800;
-    color: var(--primary-hover);
-    line-height: 1.2;
-    margin: 4px 0;
+.motion-progress-track {
+    width: 100%;
+    height: 6px;
+    background: #dce5e0;
+}
+
+.motion-progress-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--primary);
+    transition: width 0.2s linear;
 }
 
 .briefing-body {
     background: var(--bg-subtle);
     border-left: 4px solid var(--primary);
-    padding: 16px 18px;
+    padding: 14px 18px;
     border-radius: 0 12px 12px 0;
-    margin: 14px 0 22px;
-    font-size: 0.96rem;
+    margin-bottom: 20px;
+    font-size: 0.94rem;
     color: var(--text-main);
 }
 
 .briefing-body ul {
     margin-left: 20px;
-    margin-top: 8px;
+    margin-top: 6px;
 }
 
 .briefing-body li {
-    margin-bottom: 6px;
+    margin-bottom: 5px;
 }
 
 /* Buttons */
@@ -432,7 +446,7 @@ h2 {
     align-items: center;
 }
 
-canvas {
+.canvas-wrapper canvas {
     width: 100%;
     max-width: 660px;
     height: auto;

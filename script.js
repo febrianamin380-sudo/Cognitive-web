@@ -29,65 +29,65 @@ const state = {
     ]
 };
 
-// Konten Penjelasan Tiap Tahap & Break 30 Detik
+// Konten Penjelasan Tiap Tahap & Break 30 Detik + Motion Graphic
 const MODULE_BRIEFINGS = [
     {
-        badge: 'Tahap 1 dari 5 • Memori Visual',
+        badge: 'Tahap 1 dari 5 • Motion Penjelasan (30 Detik)',
         title: 'Penjelasan Soal 1: Interval Tebak Gambar',
-        hasBreak: false,
+        subtitle: 'Simak simulasi cara kerja memori visual selama 30 detik sebelum soal dimulai.',
         html: `
-            <p>Modul ini mengukur <strong>daya ingat jangka pendek</strong> dan <strong>atensi visual</strong> Anda.</p>
+            <p>Modul ini mengukur <strong>daya ingat jangka pendek</strong> dan <strong>atensi visual</strong> Anda:</p>
             <ul>
-                <li>Terdapat <strong>10 soal</strong> berurutan yang diacak secara unik untuk setiap peserta.</li>
-                <li>Pada setiap soal, <strong>6 gambar</strong> akan ditampilkan selama <strong>15 detik</strong>.</li>
-                <li>Setelah gambar tertutup, pilih posisi kotak yang sesuai dengan gambar target yang ditanyakan.</li>
+                <li>Terdapat <strong>10 soal</strong> acak yang berbeda untuk setiap peserta.</li>
+                <li>Setiap soal memperlihatkan <strong>6 gambar selama 15 detik</strong>, lalu tertutup otomatis.</li>
+                <li>Klik posisi kotak tempat gambar yang ditanyakan berada tadi.</li>
             </ul>
         `
     },
     {
-        badge: 'Istirahat 30 Detik & Persiapan Tahap 2',
-        title: 'Penjelasan Soal 2: Stroop Color-Word Test',
-        hasBreak: true,
+        badge: 'Break 30 Detik • Motion Penjelasan Tahap 2',
+        title: 'Istirahat & Penjelasan Soal 2: Stroop Test',
+        subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi Stroop Color-Word Test.',
         html: `
-            <p>Modul ini mengukur <strong>kemampuan bahasa</strong>, <strong>kecepatan berpikir</strong>, dan <strong>kontrol inhibisi</strong> otak saat menerima dua informasi yang bertentangan.</p>
+            <p>Modul ini menguji <strong>kemampuan bahasa</strong>, <strong>kecepatan berpikir</strong>, dan <strong>kontrol fokus</strong>:</p>
             <ul>
                 <li>Terdapat <strong>10 soal</strong> acak dengan batas waktu <strong>15 detik</strong> per soal.</li>
-                <li>Akan muncul nama warna (misalnya tulisan <em>"BIRU"</em>), namun dicetak dengan tinta warna berbeda (misalnya tinta <em>MERAH</em>).</li>
-                <li>Tugas Anda: <strong>Pilih WARNA TINTA-nya</strong> dan abaikan arti tulisannya.</li>
+                <li>Muncul nama warna (contoh: tulisan <em>"BIRU"</em>) dengan warna tinta berbeda (tinta <em>MERAH</em>).</li>
+                <li><strong>Pilih WARNA TINTA-nya</strong> (Merah), abaikan arti kata tulisannya!</li>
             </ul>
         `
     },
     {
-        badge: 'Istirahat 30 Detik & Persiapan Tahap 3',
-        title: 'Penjelasan Soal 3: Persepsi Visual Jarak & Kecepatan',
-        hasBreak: true,
+        badge: 'Break 30 Detik • Motion Penjelasan Tahap 3',
+        title: 'Istirahat & Penjelasan Soal 3: Persepsi Visual Labirin',
+        subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi balapan bola di lintasan labirin.',
         html: `
-            <p>Modul ini mengukur <strong>kemampuan pemecahan masalah spasial</strong> serta estimasi jarak dan kecepatan gerak objek.</p>
+            <p>Modul ini menguji <strong>kemampuan pemecahan masalah spasial</strong> (jarak & kecepatan):</p>
             <ul>
-                <li>Terdapat <strong>10 soal</strong> berurutan dengan batas waktu <strong>45 detik</strong> per soal.</li>
-                <li>Bola akan berlomba di dalam lintasan labirin menuju garis <strong>FINISH</strong>, lalu masuk ke zona tertutup sebelum garis akhir.</li>
-                <li>Soal ke-1 dimulai dengan <strong>3 bola</strong>, bertambah +1 di soal berikutnya hingga <strong>maksimal 5 lintasan bola</strong>. Tebak bola mana yang mencapai finish paling awal!</li>
+                <li>Terdapat <strong>10 soal</strong> berurutan dengan waktu <strong>45 detik</strong> per soal.</li>
+                <li>Dimulai dari <strong>3 bola</strong> pada soal ke-1, bertambah +1 tiap soal hingga <strong>maksimal 5 lintasan</strong>.</li>
+                <li>Prediksi bola nomor berapa yang mencapai garis <strong>FINISH</strong> lebih dahulu sebelum tertutup zona prediksi.</li>
             </ul>
         `
     },
     {
-        badge: 'Istirahat 30 Detik & Persiapan Tahap 4',
-        title: 'Penjelasan Soal 4: Koordinasi Mata & Tangan',
-        hasBreak: true,
+        badge: 'Break 30 Detik • Motion Penjelasan Tahap 4',
+        title: 'Istirahat & Penjelasan Soal 4: Koordinasi Mata-Tangan',
+        subtitle: 'Istirahatkan mata 30 detik sambil menyimak simulasi penelusuran jalur.',
         html: `
-            <p>Modul ini mengukur <strong>konsentrasi berkelanjutan</strong> dan ketelitian motorik visual.</p>
+            <p>Modul ini menguji <strong>konsentrasi berkelanjutan</strong> dan ketelitian gerak kursor/jari:</p>
             <ul>
-                <li>Terdiri dari <strong>3 soal jalur berkelok</strong> (batas waktu <strong>45 detik</strong>/soal) dan <strong>7 soal jalur labirin</strong> (batas waktu <strong>60 detik</strong>/soal).</li>
-                <li>Klik/sentuh lingkaran <strong>START (Hijau)</strong> lalu geser kursor/jari menyusuri jalur menuju <strong>END (Biru)</strong> tanpa menyentuh dinding pembatas.</li>
+                <li>Terdiri dari <strong>3 soal jalur berkelok</strong> (<strong>45 detik</strong>/soal) dan <strong>7 soal jalur labirin</strong> (<strong>60 detik</strong>/soal).</li>
+                <li>Klik/sentuh titik <strong>START (Hijau)</strong> lalu geser menuju <strong>END (Biru)</strong> tanpa menyentuh dinding pembatas.</li>
             </ul>
         `
     },
     {
-        badge: 'Istirahat 30 Detik & Evaluasi Akhir',
-        title: 'Tahap 5: Pengujian Stress Meter',
-        hasBreak: true,
+        badge: 'Break 30 Detik • Motion Penjelasan Tahap 5',
+        title: 'Istirahat & Penjelasan Soal 5: Stress Meter',
+        subtitle: 'Istirahatkan mata 30 detik sebelum mengisi evaluasi kondisi perasaan pasca-tes.',
         html: `
-            <p>Seluruh rangkaian pengujian kognitif objektif telah selesai. Silakan istirahatkan mata sejenak selama <strong>30 detik</strong> sebelum mengisi skala evaluasi subjektif (<strong>Stress Meter 5 Level</strong>).</p>
+            <p>Pada tahap terakhir ini, pilih salah satu dari <strong>5 level skala Stress Meter</strong> yang paling sesuai dengan perasaan Anda setelah menyelesaikan seluruh rangkaian pengujian kognitif.</p>
         `
     }
 ];
@@ -106,9 +106,11 @@ const questionCounter = document.getElementById('question-counter');
 const progressFill = document.getElementById('progress-fill');
 
 const briefingBadge = document.getElementById('briefing-badge');
-const breakTimerBox = document.getElementById('break-timer-box');
 const breakCountdownEl = document.getElementById('break-countdown');
 const briefingTitle = document.getElementById('briefing-title');
+const briefingSubtitle = document.getElementById('briefing-subtitle');
+const motionCanvas = document.getElementById('motion-canvas');
+const motionProgressFill = document.getElementById('motion-progress-fill');
 const briefingContent = document.getElementById('briefing-content');
 const startModuleBtn = document.getElementById('start-module-btn');
 
@@ -123,6 +125,7 @@ const nextBtn = document.getElementById('next-btn');
 
 let activeTimers = [];
 let activeRaf = null;
+let motionRaf = null;
 let latestPayload = null;
 
 function clearAllTimers() {
@@ -130,7 +133,9 @@ function clearAllTimers() {
     activeTimers.forEach(id => clearTimeout(id));
     activeTimers = [];
     if (activeRaf) cancelAnimationFrame(activeRaf);
+    if (motionRaf) cancelAnimationFrame(motionRaf);
     activeRaf = null;
+    motionRaf = null;
 }
 
 // Helper: Countdown Timer Visual Soal
@@ -181,8 +186,251 @@ loginForm.addEventListener('submit', (e) => {
 });
 
 // ==========================================================================
-// LAYAR PENJELASAN MODUL & ISTIRAHAT 30 DETIK
+// MOTION GRAPHIC PENJELASAN & BREAK 30 DETIK (TIAP TAHAP)
 // ==========================================================================
+function runMotionGraphic(stageIdx) {
+    const ctx = motionCanvas.getContext('2d');
+    const w = motionCanvas.width;
+    const h = motionCanvas.height;
+    const startTime = performance.now();
+
+    function drawRoundedBox(x, y, bw, bh, r, fill, stroke) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, bw, bh, r);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+    }
+
+    function animate(now) {
+        const t = (now - startTime) / 1000; // detik berjalan
+        const loop = t % 6; // siklus animasi tutorial 6 detik berulang
+        ctx.clearRect(0, 0, w, h);
+
+        // Latar lembut
+        ctx.fillStyle = '#f4f8f6';
+        ctx.fillRect(0, 0, w, h);
+
+        if (stageIdx === 0) {
+            // MOTION 1: Simulasi Tebak Gambar (Lihat 6 kotak -> Tutup -> Klik target)
+            const icons = ['🌿', '🧭', '🔑', '💡', '📷', '🍎'];
+            const startX = 165;
+            const startY = 24;
+            const size = 64;
+            const gap = 12;
+
+            ctx.fillStyle = '#2d6a5b';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'left';
+
+            if (loop < 2.5) {
+                ctx.fillText('Langkah 1: Hafalkan posisi ke-6 gambar (15 detik)', 165, 16);
+            } else if (loop < 4.2) {
+                ctx.fillText('Langkah 2: Gambar tertutup! Cari posisi Kunci (🔑)', 165, 16);
+            } else {
+                ctx.fillText('Langkah 3: Klik kotak yang benar (#3)!', 165, 16);
+            }
+
+            icons.forEach((ic, idx) => {
+                const col = idx % 3;
+                const row = Math.floor(idx / 3);
+                const bx = startX + col * (size + gap);
+                const by = startY + row * (size + gap);
+
+                let bg = '#ffffff';
+                let border = '#cbd6cf';
+                let label = ic;
+
+                if (loop >= 2.5 && loop < 4.2) {
+                    label = '?';
+                    bg = '#e7eeea';
+                } else if (loop >= 4.2) {
+                    label = idx === 2 ? '🔑' : '?';
+                    bg = idx === 2 ? '#d6efe4' : '#e7eeea';
+                    border = idx === 2 ? '#2e7d5b' : '#cbd6cf';
+                }
+
+                drawRoundedBox(bx, by, size, size, 10, bg, border);
+                ctx.font = '24px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#1e2923';
+                ctx.fillText(label, bx + size / 2, by + size / 2 + 8);
+            });
+
+            // Kursor animasi mengklik kotak #3
+            if (loop >= 3.2) {
+                const p = Math.min(1, (loop - 3.2) / 1.0);
+                const cx = 460 - p * 115;
+                const cy = 180 - p * 120;
+                ctx.fillStyle = '#1e2923';
+                ctx.beginPath();
+                ctx.arc(cx, cy, 7, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+        } else if (stageIdx === 1) {
+            // MOTION 2: Simulasi Stroop Test (Kata BIRU bertinta MERAH -> Pilih MERAH)
+            ctx.fillStyle = '#2d6a5b';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Abaikan arti kata "BIRU" — Fokus pada WARNA TINTA (MERAH)!', w / 2, 24);
+
+            drawRoundedBox(w / 2 - 110, 42, 220, 64, 12, '#ffffff', '#d5dfd9');
+            ctx.font = '900 34px sans-serif';
+            ctx.fillStyle = '#c0392b'; // Tinta Merah
+            ctx.fillText('BIRU', w / 2, 85);
+
+            const opts = ['BIRU', 'MERAH', 'HIJAU'];
+            opts.forEach((opt, i) => {
+                const bx = 135 + i * 135;
+                const by = 132;
+                const isTarget = opt === 'MERAH' && loop > 2.8;
+                drawRoundedBox(bx, by, 120, 44, 9, isTarget ? '#d6efe4' : '#ffffff', isTarget ? '#2e7d5b' : '#cbd6cf');
+                ctx.font = 'bold 14px sans-serif';
+                ctx.fillStyle = '#1e2923';
+                ctx.fillText(opt, bx + 60, by + 27);
+            });
+
+            if (loop > 2.8) {
+                ctx.fillStyle = '#2e7d5b';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('✔ Benar! Warna tintanya MERAH', w / 2, 205);
+            }
+
+        } else if (stageIdx === 2) {
+            // MOTION 3: Simulasi Balapan Bola Labirin + Zona Prediksi
+            ctx.fillStyle = '#2d6a5b';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Amati kecepatan tiap bola sebelum masuk Zona Prediksi, lalu tebak pemenangnya!', w / 2, 22);
+
+            const lanes = [
+                { y: 65, color: '#c0392b', speed: 85, label: '#1' },
+                { y: 115, color: '#2471a3', speed: 112, label: '#2' },
+                { y: 165, color: '#1e8449', speed: 92, label: '#3' }
+            ];
+
+            lanes.forEach(l => {
+                ctx.beginPath();
+                ctx.strokeStyle = '#dce4df';
+                ctx.lineWidth = 16;
+                ctx.moveTo(60, l.y);
+                ctx.lineTo(240, l.y);
+                ctx.lineTo(240, l.y + 12);
+                ctx.lineTo(590, l.y + 12);
+                ctx.stroke();
+
+                ctx.fillStyle = '#1e2923';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText(l.label, 38, l.y + 4);
+
+                const bx = 65 + Math.min(520, loop * l.speed);
+                const by = bx > 240 ? l.y + 12 : l.y;
+                if (bx < 400 || loop > 4.6) {
+                    ctx.beginPath();
+                    ctx.fillStyle = l.color;
+                    ctx.arc(bx, by, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // Zona Penutup
+            if (loop <= 4.6) {
+                ctx.fillStyle = 'rgba(71, 88, 79, 0.92)';
+                ctx.fillRect(400, 42, 185, 152);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillText('ZONA PREDIKSI', 492, 115);
+            } else {
+                ctx.fillStyle = '#2e7d5b';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('✔ Bola #2 mencapai garis FINISH lebih dahulu!', w / 2, 212);
+            }
+
+            // Garis Finish
+            ctx.beginPath();
+            ctx.strokeStyle = '#2e7d5b';
+            ctx.lineWidth = 3;
+            ctx.moveTo(590, 40);
+            ctx.lineTo(590, 195);
+            ctx.stroke();
+
+        } else if (stageIdx === 3) {
+            // MOTION 4: Simulasi Menarik Garis dari START ke END tanpa menyentuh dinding
+            ctx.fillStyle = '#2d6a5b';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Tarik dari titik START (Hijau) ke END (Biru) tanpa menyentuh area abu-abu!', w / 2, 22);
+
+            drawRoundedBox(70, 42, 520, 155, 10, '#e3e9e5', '#cbd6cf');
+
+            // Jalur putih
+            ctx.beginPath();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 34;
+            ctx.lineCap = 'square';
+            ctx.moveTo(110, 85);
+            ctx.lineTo(310, 85);
+            ctx.lineTo(310, 155);
+            ctx.lineTo(540, 155);
+            ctx.stroke();
+
+            // Jejak animasi
+            const prog = Math.min(1, loop / 4.5);
+            ctx.beginPath();
+            ctx.strokeStyle = '#2d6a5b';
+            ctx.lineWidth = 4;
+            ctx.moveTo(110, 85);
+            if (prog < 0.4) {
+                ctx.lineTo(110 + (prog / 0.4) * 200, 85);
+            } else if (prog < 0.6) {
+                ctx.lineTo(310, 85);
+                ctx.lineTo(310, 85 + ((prog - 0.4) / 0.2) * 70);
+            } else {
+                ctx.lineTo(310, 85);
+                ctx.lineTo(310, 155);
+                ctx.lineTo(310 + ((prog - 0.6) / 0.4) * 230, 155);
+            }
+            ctx.stroke();
+
+            // START & END
+            ctx.beginPath(); ctx.fillStyle = '#2e7d5b'; ctx.arc(110, 85, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.fillStyle = '#3b7a9e'; ctx.arc(540, 155, 12, 0, Math.PI * 2); ctx.fill();
+
+            if (prog >= 1) {
+                ctx.fillStyle = '#2e7d5b';
+                ctx.font = 'bold 13px sans-serif';
+                ctx.fillText('✔ Jalur selesai tanpa keluar batas!', w / 2, 216);
+            }
+
+        } else {
+            // MOTION 5: Simulasi Stress Meter 5 Level
+            ctx.fillStyle = '#2d6a5b';
+            ctx.font = 'bold 13px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Pilih skala emosi & beban mental (Level 1 s.d. Level 5) setelah menyelesaikan tes', w / 2, 26);
+
+            const emojis = ['😌', '🙂', '😐', '😟', '😫'];
+            const activeIdx = Math.floor(loop) % 5;
+
+            emojis.forEach((em, idx) => {
+                const bx = 95 + idx * 98;
+                const by = 62;
+                const isSel = idx === activeIdx;
+                drawRoundedBox(bx, by, 82, 105, 12, isSel ? '#d6efe4' : '#ffffff', isSel ? '#2d6a5b' : '#cbd6cf');
+                ctx.font = '32px sans-serif';
+                ctx.fillText(em, bx + 41, by + 50);
+                ctx.font = 'bold 12px sans-serif';
+                ctx.fillStyle = '#1e2923';
+                ctx.fillText(`Level ${idx + 1}`, bx + 41, by + 82);
+            });
+        }
+
+        motionRaf = requestAnimationFrame(animate);
+    }
+
+    motionRaf = requestAnimationFrame(animate);
+}
+
 function showStageBriefing(stageIdx) {
     clearAllTimers();
     testScreen.classList.add('hidden');
@@ -191,32 +439,33 @@ function showStageBriefing(stageIdx) {
     const info = MODULE_BRIEFINGS[stageIdx];
     briefingBadge.textContent = info.badge;
     briefingTitle.textContent = info.title;
+    briefingSubtitle.textContent = info.subtitle;
     briefingContent.innerHTML = info.html;
 
     stageLabel.textContent = `Tahap ${stageIdx + 1} dari 5`;
-    questionCounter.textContent = info.hasBreak ? 'Istirahat 30 Detik' : 'Persiapan';
+    questionCounter.textContent = stageIdx === 0 ? 'Penjelasan 30d' : 'Break & Penjelasan 30d';
 
-    if (info.hasBreak) {
-        breakTimerBox.classList.remove('hidden');
-        let breakLeft = 30;
-        breakCountdownEl.textContent = breakLeft;
-        startModuleBtn.textContent = `Lanjut Sekarang / Otomatis dalam ${breakLeft}d →`;
+    // Jalankan Motion Graphic + Countdown 30 detik pada semua tahap (1 s.d. 5)
+    runMotionGraphic(stageIdx);
 
-        const breakInterval = setInterval(() => {
-            breakLeft--;
-            breakCountdownEl.textContent = Math.max(0, breakLeft);
-            startModuleBtn.textContent = `Lanjut Sekarang / Otomatis dalam ${Math.max(0, breakLeft)}d →`;
+    let breakLeft = 30;
+    breakCountdownEl.textContent = `${breakLeft}s`;
+    motionProgressFill.style.width = '100%';
+    startModuleBtn.textContent = `Mulai Sekarang (Otomatis dalam ${breakLeft}d) →`;
 
-            if (breakLeft <= 0) {
-                clearInterval(breakInterval);
-                proceedFromBriefing();
-            }
-        }, 1000);
-        activeTimers.push(breakInterval);
-    } else {
-        breakTimerBox.classList.add('hidden');
-        startModuleBtn.textContent = 'Mulai Soal 1 →';
-    }
+    const breakInterval = setInterval(() => {
+        breakLeft--;
+        const safeLeft = Math.max(0, breakLeft);
+        breakCountdownEl.textContent = `${safeLeft}s`;
+        motionProgressFill.style.width = `${(safeLeft / 30) * 100}%`;
+        startModuleBtn.textContent = `Mulai Sekarang (Otomatis dalam ${safeLeft}d) →`;
+
+        if (breakLeft <= 0) {
+            clearInterval(breakInterval);
+            proceedFromBriefing();
+        }
+    }, 1000);
+    activeTimers.push(breakInterval);
 }
 
 function proceedFromBriefing() {
@@ -285,7 +534,7 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false) 
     if (state.currentStage === 4) {
         nextBtn.textContent = 'Lihat & Unduh Laporan Fungsi Otak →';
     } else if (state.currentQuestion === 9) {
-        nextBtn.textContent = 'Selesai Modul & Lanjut Istirahat 30 Detik →';
+        nextBtn.textContent = 'Selesai Modul & Lanjut Break 30 Detik →';
     } else {
         nextBtn.textContent = 'Lanjut ke Soal Berikutnya →';
     }
@@ -354,7 +603,6 @@ function renderMemoryTest(qIdx) {
     });
     workspace.appendChild(grid);
 
-    // Perlihatkan 6 gambar selama 15 detik
     startCountdown(15, () => {
         countdownPill.classList.add('hidden');
         testInstruction.innerHTML = `Waktu menghafal selesai! Di kotak manakah gambar <strong>${targetObj.icon} (${targetObj.label})</strong> berada tadi?`;
@@ -454,7 +702,6 @@ function renderStroopTest(qIdx) {
    SOAL 3: PERSEPSI VISUAL BALAPAN LABIRIN (3 -> 4 -> Max 5 Lintasan, 45 Detik)
    ========================================================================== */
 function renderVisualPerceptionMaze(qIdx) {
-    // Soal 1 = 3 bola, Soal 2 = 4 bola, Soal 3..10 = dibatasi maksimal 5 lintasan
     const ballCount = Math.min(5, 3 + qIdx);
     testTitle.textContent = 'Soal 3: Persepsi Visual Jarak & Kecepatan Labirin';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${ballCount} Lintasan Labirin • 45 Detik`;
@@ -630,7 +877,6 @@ function renderVisualPerceptionMaze(qIdx) {
     state.questionStartTime = performance.now();
     drawRace();
 
-    // Batas waktu 45 detik per soal
     startCountdown(45, () => {
         if (!state.answered) {
             completeQuestion(false, `Waktu habis (45 detik)! Pemenangnya adalah Bola #${winnerTrack.id} (${winnerTrack.colorName}).`);
@@ -664,7 +910,6 @@ function renderMotorCoordination(qIdx) {
     let pathWidth = 34;
 
     if (!isMaze) {
-        // 3 Soal Jalur Berkelok Sinusoidal (45 detik)
         const waves = 2 + qIdx;
         pathWidth = 38 - qIdx * 4;
         for (let x = 55; x <= 605; x += 2) {
@@ -673,8 +918,7 @@ function renderMotorCoordination(qIdx) {
             pathPoints.push({ x, y });
         }
     } else {
-        // 7 Soal Jalur Labirin Ortogonal (60 detik)
-        const mazeIdx = qIdx - 3; // 0..6
+        const mazeIdx = qIdx - 3;
         pathWidth = Math.max(24, 34 - mazeIdx * 1.5);
         const cols = 4 + Math.floor(mazeIdx / 2);
         const colStep = 550 / cols;
@@ -1111,7 +1355,6 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     doc.text('A. Profil Skor Aspek Fungsi Otak', 14, y);
     y += 5;
 
-    // Header Tabel Aspek
     doc.setFillColor(230, 239, 233);
     doc.rect(14, y, 182, 8, 'F');
     doc.setTextColor(30, 41, 35);

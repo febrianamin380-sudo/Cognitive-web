@@ -74,22 +74,22 @@
             </form>
         </section>
 
-        <!-- LAYAR TRANSISI: BREAK & MOTION GRAPHIC PENJELASAN 30 DETIK -->
+        <!-- LAYAR TRANSISI: BREAK 30 DETIK & PENJELASAN MODUL -->
         <section id="briefing-screen" class="card hidden">
             <div class="briefing-top">
                 <span id="briefing-badge" class="tag">Persiapan Modul</span>
-                <div class="timer-pill">
+                <div id="break-timer-pill" class="timer-pill">
                     <span>⏳</span>
                     <strong id="break-countdown">30s</strong>
                 </div>
             </div>
 
             <h2 id="briefing-title">Penjelasan Modul</h2>
-            <p id="briefing-subtitle" class="subtitle-small">Simak simulasi motion graphic cara pengerjaan di bawah ini.</p>
+            <p id="briefing-subtitle" class="subtitle-small">Simak panduan pengerjaan sebelum melanjutkan.</p>
 
-            <!-- Kanvas Motion Graphic Simulasi Tutorial -->
-            <div class="motion-box">
-                <canvas id="motion-canvas" width="660" height="230"></canvas>
+            <!-- Kanvas Animasi Penjelasan -->
+            <div id="motion-box" class="motion-box">
+                <canvas id="motion-canvas" width="660" height="220"></canvas>
                 <div class="motion-progress-track">
                     <div id="motion-progress-fill" class="motion-progress-fill"></div>
                 </div>
@@ -97,7 +97,7 @@
 
             <div id="briefing-content" class="briefing-body"></div>
 
-            <button id="start-module-btn" class="btn btn-primary btn-block">Mulai Mengerjakan (Otomatis dalam 30d) &rarr;</button>
+            <button id="start-module-btn" class="btn btn-primary btn-block">Mulai Mengerjakan &rarr;</button>
         </section>
 
         <!-- AREA PENGERJAAN SOAL -->
@@ -109,7 +109,7 @@
                 </div>
                 <div id="countdown-pill" class="timer-pill">
                     <span>⏱️</span>
-                    <strong id="countdown-text">15.0s</strong>
+                    <strong id="countdown-text">5.0s</strong>
                 </div>
             </div>
 

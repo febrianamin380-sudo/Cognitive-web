@@ -348,13 +348,18 @@ h2 {
     margin-bottom: 20px;
 }
 
-/* SOAL 1: Tebak Gambar Ergonomis */
+/* SOAL 1: Tebak Gambar Ergonomis (3, 4, 6, 8 Gambar) */
 .memory-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
     width: 100%;
-    max-width: 500px;
+    max-width: 580px;
+}
+
+.memory-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 460px;
 }
 
 .memory-card {
@@ -378,12 +383,12 @@ h2 {
 }
 
 .memory-card .icon-main {
-    font-size: 2.3rem;
+    font-size: 2.1rem;
     line-height: 1.2;
 }
 
 .memory-card .icon-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--text-muted);
     margin-top: 6px;
@@ -683,5 +688,6 @@ h2 {
     .stress-emoji { margin-bottom: 0; font-size: 1.6rem; }
     .identity-grid { grid-template-columns: 1fr; }
     .stroop-word { font-size: 2.4rem; padding: 12px 20px; }
-    .memory-card .icon-main { font-size: 1.8rem; }
+    .memory-grid { grid-template-columns: repeat(2, 1fr); }
+    .memory-card .icon-main { font-size: 1.7rem; }
 }

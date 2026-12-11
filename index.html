@@ -125,7 +125,7 @@
             </div>
         </section>
 
-        <!-- STEP AKHIR: HASIL EVALUASI KOGNITIF & UNDUH PDF -->
+        <!-- STEP AKHIR: HASIL EVALUASI KOGNITIF, RAW DATA ANOVA & UNDUH PDF -->
         <section id="result-screen" class="card hidden">
             <div id="pdf-report-area" class="pdf-container">
                 <div class="pdf-header">
@@ -151,7 +151,7 @@
                                 <th>Skor (0–10)</th>
                                 <th>Skor (0–10)</th>
                                 <th>Skor (0–10)</th>
-                                <th>Waktu (detik)</th>
+                                <th>Total Waktu (detik)</th>
                                 <th>Jumlah Keluar Jalur</th>
                                 <th>Lintasan Tidak Selesai</th>
                                 <th>Skor (0–30)</th>
@@ -161,17 +161,30 @@
                     </table>
                 </div>
 
-                <!-- Ringkasan Tambahan Waktu Rata-rata & Stress Meter -->
-                <h3 class="section-subtitle">Detail Waktu Respon & Evaluasi Subjektif</h3>
+                <!-- Tabel Raw Data Per Soal (1-10) untuk Perhitungan Uji ANOVA -->
+                <h3 class="section-subtitle">Raw Data Tiap Percobaan (Soal 1–10) untuk Uji ANOVA</h3>
                 <div class="table-responsive">
-                    <table class="result-table">
+                    <table class="result-table matrix-table">
                         <thead>
                             <tr>
-                                <th>Parameter</th>
-                                <th>Nilai / Keterangan</th>
+                                <th rowspan="2">Soal Ke-</th>
+                                <th colspan="2">HA (Tebak Gambar)</th>
+                                <th colspan="2">HB (Stroop Test)</th>
+                                <th colspan="2">LP (Persepsi Labirin)</th>
+                                <th colspan="2">MP (Motorik Alur)</th>
+                            </tr>
+                            <tr class="sub-th">
+                                <th>Waktu (dtk)</th>
+                                <th>Skor</th>
+                                <th>Waktu (dtk)</th>
+                                <th>Skor</th>
+                                <th>Waktu (dtk)</th>
+                                <th>Skor</th>
+                                <th>Waktu (dtk)</th>
+                                <th>Status</th>
                             </tr>
                         </thead>
-                        <tbody id="extra-detail-tbody"></tbody>
+                        <tbody id="raw-data-tbody"></tbody>
                     </table>
                 </div>
             </div>
@@ -179,13 +192,13 @@
             <div id="db-status-box" class="db-banner"></div>
 
             <div class="result-actions">
-                <button id="download-pdf-btn" class="btn btn-primary btn-block">📄 Unduh Laporan Hasil Tes (PDF)</button>
+                <button id="download-pdf-btn" class="btn btn-primary btn-block">📄 Unduh Laporan & Raw Data ANOVA (PDF)</button>
                 <button id="restart-btn" class="btn btn-outline btn-block">Ulangi Tes / Peserta Baru</button>
             </div>
         </section>
     </div>
 
-    <!-- SDK Supabase & Library jsPDF (Vektor Anti-Blank) -->
+    <!-- SDK Supabase & Library jsPDF -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="script.js"></script>

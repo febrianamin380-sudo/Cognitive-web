@@ -22,10 +22,10 @@ const state = {
     stressLevel: null,
     stressLabel: '',
     scores: [
-        { code: 'HA', name: 'Hafalan Angka / Visual (Tebak Gambar)', total: 10, correct: 0, times: [] },
-        { code: 'HB', name: 'Hafalan Wujud Benda / Warna (Stroop Test)', total: 10, correct: 0, times: [] },
-        { code: 'LP', name: 'Logika Perintah / Persepsi (Balapan Labirin)', total: 10, correct: 0, times: [] },
-        { code: 'MP', name: 'Motorik Mengikuti Alur (Kelok & Labirin)', total: 10, correct: 0, times: [], outOfBounds: 0, incomplete: 0 }
+        { code: 'HA', name: 'Hafalan Angka / Visual (Tebak Gambar)', total: 10, correct: 0, times: [], trials: [] },
+        { code: 'HB', name: 'Hafalan Wujud Benda / Warna (Stroop Test)', total: 10, correct: 0, times: [], trials: [] },
+        { code: 'LP', name: 'Logika Perintah / Persepsi (Balapan Labirin)', total: 10, correct: 0, times: [], trials: [] },
+        { code: 'MP', name: 'Motorik Mengikuti Alur (Kelok & Labirin)', total: 10, correct: 0, times: [], trials: [], outOfBounds: 0, incomplete: 0 }
     ]
 };
 
@@ -516,14 +516,35 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, 
 
     if (!skipScoreRecording && state.currentStage < 4) {
         const elapsed = parseFloat(((performance.now() - state.questionStartTime) / 1000).toFixed(2));
-        state.scores[state.currentStage].times.push(elapsed);
+        const mod = state.scores[state.currentStage];
+        mod.times.push(elapsed);
+
+        let statusText = isCorrect ? 'Benar (1)' : 'Salah (0)';
+        if (state.currentStage === 3) {
+            if (isCorrect) {
+                statusText = 'Selesai (1)';
+            } else if (motorFailReason === 'out_of_bounds') {
+                statusText = 'Keluar Jalur (0)';
+            } else {
+                statusText = 'Tdk Selesai (0)';
+            }
+        }
+
+        // Simpan raw data tiap percobaan (Trial 1..10) untuk keperluan uji ANOVA
+        mod.trials.push({
+            soal: state.currentQuestion + 1,
+            waktu: elapsed,
+            skor: isCorrect ? 1 : 0,
+            status: statusText
+        });
+
         if (isCorrect) {
-            state.scores[state.currentStage].correct++;
+            mod.correct++;
         } else if (state.currentStage === 3) {
             if (motorFailReason === 'out_of_bounds') {
-                state.scores[3].outOfBounds++;
+                mod.outOfBounds++;
             } else {
-                state.scores[3].incomplete++;
+                mod.incomplete++;
             }
         }
     }
@@ -583,7 +604,6 @@ const MEMORY_SYMBOL_BANK = [
     { icon: '☕', label: 'Kopi' }, { icon: '🍵', label: 'Teh' }, { icon: '🧩', label: 'Puzzle' }
 ];
 
-// Progresi jumlah gambar sesuai revisi: 3 -> 4 -> 6 -> maksimal 8 gambar
 const MEMORY_CARD_PROGRESSION = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
 
 function renderMemoryTest(qIdx) {
@@ -608,7 +628,6 @@ function renderMemoryTest(qIdx) {
     });
     workspace.appendChild(grid);
 
-    // Fase 1: Perlihatkan gambar selama 5 detik
     startCountdown(5, () => {
         if (state.answered) return;
         testInstruction.innerHTML = `Waktu menghafal selesai! Di kotak manakah gambar <strong>${targetObj.icon} (${targetObj.label})</strong> berada tadi? (Waktu jawab 5 detik)`;
@@ -637,7 +656,6 @@ function renderMemoryTest(qIdx) {
             });
         });
 
-        // Fase 2: Waktu menjawab 5 detik
         startCountdown(5, () => {
             if (!state.answered) {
                 cards.forEach((c, i) => {
@@ -708,7 +726,6 @@ function renderStroopTest(qIdx) {
     workspace.appendChild(optGrid);
     state.questionStartTime = performance.now();
 
-    // Batas waktu menjawab 5 detik
     startCountdown(5, () => {
         if (!state.answered) {
             completeQuestion(false, `Waktu habis (5 detik)! Warna tinta yang benar adalah ${inkItem.name}.`);
@@ -719,12 +736,12 @@ function renderStroopTest(qIdx) {
 /* ==========================================================================
    SOAL 3 (LP): PERSEPSI VISUAL BALAPAN LABIRIN
    - Semua bola muncul dan meluncur BERSAMAAN
-   - Setelah balapan selesai (semua sampai finish), jeda 2 detik lalu muncul lagi (looping)
+   - Setelah balapan selesai (semua sampai finish), jeda 2 detik lalu muncul lagi
    - Waktu menjawab: 15 detik per soal
    ========================================================================== */
 function renderVisualPerceptionMaze(qIdx) {
     const ballCount = Math.min(5, 3 + qIdx);
-    const repeatPauseSec = 2.0; // Jeda 2 detik setelah ronde selesai sebelum muncul ulang bersamaan
+    const repeatPauseSec = 2.0;
     testTitle.textContent = 'Soal 3 (LP): Persepsi Visual Jarak & Kecepatan Labirin';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${ballCount} Lintasan • Batas 15 Detik`;
     testInstruction.textContent = `Amati ${ballCount} bola yang meluncur bersamaan di lintasan labirin (balapan akan berulang tiap jeda 2 detik). Tebak bola nomor berapa yang mencapai FINISH lebih dulu dalam 15 detik!`;
@@ -783,7 +800,6 @@ function renderVisualPerceptionMaze(qIdx) {
             });
         }
 
-        // Kecepatan bervariasi per lintasan, namun start bersamaan (t = 0)
         const speedPxPerSec = 150 + Math.random() * 85;
         const finishTimeSec = totalLen / speedPxPerSec;
 
@@ -805,7 +821,6 @@ function renderVisualPerceptionMaze(qIdx) {
         if (t.finishTimeSec > slowestFinishSec) slowestFinishSec = t.finishTimeSec;
     });
 
-    // Total durasi 1 siklus = waktu bola paling lambat sampai finish + jeda 2 detik sebelum muncul lagi
     const cycleDurationSec = slowestFinishSec + repeatPauseSec;
 
     const btnGrid = document.createElement('div');
@@ -855,7 +870,6 @@ function renderVisualPerceptionMaze(qIdx) {
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        // Gambar lintasan labirin
         tracks.forEach(t => {
             ctx.beginPath();
             ctx.strokeStyle = '#dce4df';
@@ -875,7 +889,6 @@ function renderVisualPerceptionMaze(qIdx) {
             ctx.fillText(`#${t.id}`, 12, t.pts[0].y + 4);
         });
 
-        // Garis Finish
         ctx.beginPath();
         ctx.strokeStyle = '#2e7d5b';
         ctx.lineWidth = 4;
@@ -883,7 +896,6 @@ function renderVisualPerceptionMaze(qIdx) {
         ctx.lineTo(finishX, canvas.height - 12);
         ctx.stroke();
 
-        // Gambar seluruh bola secara BERSAMAAN
         tracks.forEach(t => {
             if (isWaitingNextRound && !state.answered) {
                 ctx.beginPath();
@@ -905,7 +917,6 @@ function renderVisualPerceptionMaze(qIdx) {
             }
         });
 
-        // Zona Penutup Prediksi
         if (!state.answered) {
             ctx.fillStyle = 'rgba(71, 88, 79, 0.94)';
             ctx.fillRect(occluderX, 12, finishX - occluderX - 6, canvas.height - 24);
@@ -931,7 +942,6 @@ function renderVisualPerceptionMaze(qIdx) {
 
     activeRaf = requestAnimationFrame(drawRace);
 
-    // Batas waktu 15 detik per soal
     startCountdown(15, () => {
         if (!state.answered) {
             completeQuestion(false, `Waktu habis (15 detik)! Pemenangnya adalah Bola #${winnerTrack.id} (${winnerTrack.colorName}).`);
@@ -943,8 +953,8 @@ function renderVisualPerceptionMaze(qIdx) {
    SOAL 4 (MP): MOTORIK MENGIKUTI ALUR (3 Kelok [45s] + 7 Labirin [30s])
    ========================================================================== */
 function renderMotorCoordination(qIdx) {
-    const isMaze = qIdx >= 3; // Soal 0,1,2 = Jalur Berkelok (3 soal); Soal 3..9 = Labirin (7 soal)
-    const timeLimit = isMaze ? 30 : 45; // 45 detik untuk jalur berkelok, 30 detik untuk labirin
+    const isMaze = qIdx >= 3;
+    const timeLimit = isMaze ? 30 : 45;
 
     testTitle.textContent = isMaze
         ? 'Soal 4 (MP): Motorik Mengikuti Alur (Jalur Labirin)'
@@ -1185,7 +1195,7 @@ function renderStressMeter() {
 }
 
 /* ==========================================================================
-   KALKULASI REKAPITULASI HA, HB, LP, MP, TOTAL SKOR & UNDUH PDF
+   KALKULASI REKAPITULASI & RAW DATA PERCOBAAN (UNTUK UJI ANOVA)
    ========================================================================== */
 async function finishAllTests() {
     testScreen.classList.add('hidden');
@@ -1207,14 +1217,14 @@ async function finishAllTests() {
         <div><strong>Stress Meter:</strong> ${state.stressLabel}</div>
     `;
 
+    const totalTimes = state.scores.map(item =>
+        parseFloat(item.times.reduce((a, b) => a + b, 0).toFixed(2))
+    );
+
     const avgTimes = state.scores.map(item =>
         item.times.length
             ? parseFloat((item.times.reduce((a, b) => a + b, 0) / item.times.length).toFixed(2))
             : 0.00
-    );
-
-    const mpTotalSeconds = parseFloat(
-        state.scores[3].times.reduce((a, b) => a + b, 0).toFixed(2)
     );
 
     const scoreHA = state.scores[0].correct;
@@ -1230,48 +1240,77 @@ async function finishAllTests() {
         scoreHB,
         scoreLP,
         totalKognitif,
-        mpTotalSeconds,
+        totalTimes,
+        avgTimes,
+        mpTotalSeconds: totalTimes[3],
         mpAvgSeconds: avgTimes[3],
         mpOutOfBounds,
         mpIncomplete
     };
 
+    // 1. Tabel Rekapitulasi Matriks
     const matrixTbody = document.getElementById('matrix-result-tbody');
     matrixTbody.innerHTML = `
         <tr>
             <td>${scoreHA}</td>
             <td>${scoreHB}</td>
             <td>${scoreLP}</td>
-            <td>${mpTotalSeconds.toFixed(2)} dtk<br><small style="font-weight:normal;color:#55665d;">(Rata-rata: ${avgTimes[3].toFixed(2)} dtk)</small></td>
+            <td>${totalTimes[3].toFixed(2)} dtk</td>
             <td>${mpOutOfBounds}</td>
             <td>${mpIncomplete}</td>
             <td class="total-cell">${totalKognitif} / 30</td>
         </tr>
     `;
 
-    const extraTbody = document.getElementById('extra-detail-tbody');
-    extraTbody.innerHTML = `
-        <tr>
-            <td><strong>Rata-rata Waktu Respon HA (Tebak Gambar)</strong></td>
-            <td>${avgTimes[0].toFixed(2)} detik</td>
+    // 2. Tabel Raw Data Soal 1-10 untuk ANOVA
+    const rawTbody = document.getElementById('raw-data-tbody');
+    let rawRowsHtml = '';
+    for (let i = 0; i < 10; i++) {
+        const tHA = state.scores[0].trials[i] || { waktu: 0, skor: 0 };
+        const tHB = state.scores[1].trials[i] || { waktu: 0, skor: 0 };
+        const tLP = state.scores[2].trials[i] || { waktu: 0, skor: 0 };
+        const tMP = state.scores[3].trials[i] || { waktu: 0, status: '-' };
+
+        rawRowsHtml += `
+            <tr>
+                <td><strong>#${i + 1}</strong></td>
+                <td>${tHA.waktu.toFixed(2)}</td>
+                <td>${tHA.skor}</td>
+                <td>${tHB.waktu.toFixed(2)}</td>
+                <td>${tHB.skor}</td>
+                <td>${tLP.waktu.toFixed(2)}</td>
+                <td>${tLP.skor}</td>
+                <td>${tMP.waktu.toFixed(2)}</td>
+                <td><small>${tMP.status}</small></td>
+            </tr>
+        `;
+    }
+    // Baris Total & Rata-rata di bawah Raw Data
+    rawRowsHtml += `
+        <tr style="background:#f3f7f5;">
+            <td><strong>Total</strong></td>
+            <td><strong>${totalTimes[0].toFixed(2)}</strong></td>
+            <td><strong>${scoreHA}</strong></td>
+            <td><strong>${totalTimes[1].toFixed(2)}</strong></td>
+            <td><strong>${scoreHB}</strong></td>
+            <td><strong>${totalTimes[2].toFixed(2)}</strong></td>
+            <td><strong>${scoreLP}</strong></td>
+            <td><strong>${totalTimes[3].toFixed(2)}</strong></td>
+            <td><strong>${state.scores[3].correct}/10</strong></td>
         </tr>
-        <tr>
-            <td><strong>Rata-rata Waktu Respon HB (Stroop Test)</strong></td>
-            <td>${avgTimes[1].toFixed(2)} detik</td>
-        </tr>
-        <tr>
-            <td><strong>Rata-rata Waktu Respon LP (Persepsi Labirin)</strong></td>
-            <td>${avgTimes[2].toFixed(2)} detik</td>
-        </tr>
-        <tr>
-            <td><strong>Lintasan MP Berhasil Diselesaikan</strong></td>
-            <td>${state.scores[3].correct} dari 10 lintasan</td>
-        </tr>
-        <tr>
-            <td><strong>Evaluasi Stress Meter (Pasca-Tes)</strong></td>
-            <td>${state.stressLabel}</td>
+        <tr style="background:#e8f3ee;">
+            <td><strong>Rata-rata</strong></td>
+            <td><strong>${avgTimes[0].toFixed(2)}</strong></td>
+            <td><strong>${(scoreHA / 10).toFixed(2)}</strong></td>
+            <td><strong>${avgTimes[1].toFixed(2)}</strong></td>
+            <td><strong>${(scoreHB / 10).toFixed(2)}</strong></td>
+            <td><strong>${avgTimes[2].toFixed(2)}</strong></td>
+            <td><strong>${(scoreLP / 10).toFixed(2)}</strong></td>
+            <td><strong>${avgTimes[3].toFixed(2)}</strong></td>
+            <td><strong>${(state.scores[3].correct / 10).toFixed(2)}</strong></td>
         </tr>
     `;
+    rawTbody.innerHTML = rawRowsHtml;
 
     latestPayload = {
         nama: p.nama,
@@ -1288,11 +1327,11 @@ async function finishAllTests() {
         waktu_memori: avgTimes[0],
         waktu_stroop: avgTimes[1],
         waktu_persepsi: avgTimes[2],
-        waktu_koordinasi: mpTotalSeconds,
+        waktu_koordinasi: totalTimes[3],
         level_stres: state.stressLevel,
         keterangan_stres: state.stressLabel,
         detail_percobaan: {
-            modul: state.scores,
+            raw_trials_per_modul: state.scores,
             rekap_matriks: summaryMetrics
         }
     };
@@ -1303,7 +1342,7 @@ async function finishAllTests() {
 async function uploadToSupabase() {
     const dbBox = document.getElementById('db-status-box');
     dbBox.style.color = '#9c5b14';
-    dbBox.textContent = '⏳ Menyimpan hasil pengujian ke Supabase...';
+    dbBox.textContent = '⏳ Menyimpan hasil & raw data ANOVA ke Supabase...';
 
     const { error } = await supabaseClient
         .from('hasil_tes_kognitif_v2')
@@ -1314,12 +1353,12 @@ async function uploadToSupabase() {
         dbBox.innerHTML = `❌ Gagal menyimpan ke database (${error.message}) <br><button type="button" class="btn btn-outline" style="margin-top:8px;padding:6px 12px;font-size:0.85rem;" onclick="uploadToSupabase()">Coba Kirim Ulang</button>`;
     } else {
         dbBox.style.color = '#1e563e';
-        dbBox.textContent = '✅ Seluruh data pengujian (HA, HB, LP, MP, dan Stress Meter) berhasil tersimpan.';
+        dbBox.textContent = '✅ Seluruh skor & raw data percobaan (Soal 1–10) berhasil tersimpan.';
     }
 }
 
 // ==========================================================================
-// UNDUH LAPORAN PDF (FORMAT TABEL HA, HB, LP, MP, TOTAL SKOR KOGNITIF)
+// UNDUH LAPORAN PDF (HALAMAN 1: MATRIKS REKAP | HALAMAN 2: RAW DATA ANOVA)
 // ==========================================================================
 document.getElementById('download-pdf-btn').addEventListener('click', () => {
     const { jsPDF } = window.jspdf;
@@ -1329,6 +1368,7 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     const m = summaryMetrics;
     const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'full', timeStyle: 'short' });
 
+    // ==================== HALAMAN 1: IDENTITAS & MATRIKS UTAMA ====================
     doc.setFillColor(45, 106, 91);
     doc.rect(0, 0, 297, 24, 'F');
     doc.setTextColor(255, 255, 255);
@@ -1337,11 +1377,12 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     doc.text('LAPORAN HASIL PENGUJIAN KOGNITIF & MOTORIK — LABORATORIUM ERGONOMI', 14, 11);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
-    doc.text(`Waktu Pengujian: ${nowStr}`, 14, 18);
+    doc.text(`Waktu Pengujian: ${nowStr}   |   Halaman 1 dari 2 (Rekapitulasi Skor)`, 14, 18);
 
+    // Kotak Identitas Responden
     doc.setFillColor(243, 246, 244);
     doc.setDrawColor(213, 223, 217);
-    doc.roundedRect(14, 30, 269, 24, 2.5, 2.5, 'FD');
+    doc.roundedRect(14, 30, 269, 25, 2.5, 2.5, 'FD');
 
     doc.setTextColor(30, 41, 35);
     doc.setFont('helvetica', 'bold');
@@ -1354,18 +1395,19 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     doc.text(`Belanja Makan Harian : Rp ${p.belanjaMakan.toLocaleString('id-ID')}`, 155, 44);
     doc.text(`Stress Meter               : ${state.stressLabel}`, 155, 51);
 
+    // Judul Tabel Matriks
     doc.setTextColor(45, 106, 91);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
-    doc.text('REKAPITULASI SKOR KOGNITIF & PERFORMA MOTORIK', 14, 65);
+    doc.text('1. REKAPITULASI SKOR KOGNITIF & PERFORMA MOTORIK (HA, HB, LP, MP)', 14, 66);
 
     const startX = 14;
-    const topY = 69;
+    const topY = 70;
     const cols = [
         { w: 34, title1: 'HA', title2: 'Hafalan Angka', sub: 'Skor (0-10)', val: `${m.scoreHA}` },
         { w: 36, title1: 'HB', title2: 'Hafalan Wujud Benda', sub: 'Skor (0-10)', val: `${m.scoreHB}` },
         { w: 34, title1: 'LP', title2: 'Logika Perintah', sub: 'Skor (0-10)', val: `${m.scoreLP}` },
-        { w: 38, title1: 'MP', title2: 'Motorik Mengikuti Alur', sub: 'Waktu (detik)', val: `${m.mpTotalSeconds.toFixed(2)} dtk` },
+        { w: 38, title1: 'MP', title2: 'Motorik Mengikuti Alur', sub: 'Total Waktu (dtk)', val: `${m.mpTotalSeconds.toFixed(2)} dtk` },
         { w: 40, title1: '', title2: '', sub: 'Jumlah Keluar Jalur', val: `${m.mpOutOfBounds}` },
         { w: 43, title1: '', title2: '', sub: 'Lintasan Tidak Selesai', val: `${m.mpIncomplete}` },
         { w: 44, title1: 'Total Skor Kognitif', title2: '(HA + HB + LP)', sub: 'Skor (0-30)', val: `${m.totalKognitif}` }
@@ -1422,11 +1464,7 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     curX = startX;
     const row3Y = row2Y + hRow2;
     cols.forEach((c, idx) => {
-        if (idx === 6) {
-            doc.setFillColor(232, 243, 238);
-        } else {
-            doc.setFillColor(255, 255, 255);
-        }
+        doc.setFillColor(idx === 6 ? 232 : 255, idx === 6 ? 243 : 255, idx === 6 ? 238 : 255);
         doc.rect(curX, row3Y, c.w, hRow3, 'FD');
         doc.setTextColor(30, 41, 35);
         doc.setFont('helvetica', 'bold');
@@ -1435,26 +1473,181 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
         curX += c.w;
     });
 
+    // Ringkasan Total Waktu Akumulasi per Modul
     const noteY = row3Y + hRow3 + 12;
     doc.setTextColor(45, 106, 91);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
-    doc.text('Keterangan Tambahan Performa:', 14, noteY);
+    doc.text('Ringkasan Akumulasi Waktu & Statistik Dasar:', 14, noteY);
 
-    const avgTimes = state.scores.map(item =>
-        item.times.length
-            ? (item.times.reduce((a, b) => a + b, 0) / item.times.length).toFixed(2)
-            : '0.00'
-    );
+    doc.setTextColor(50, 60, 55);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text(`• HA (Hafalan Angka / Visual)     : Total Waktu = ${m.totalTimes[0].toFixed(2)} detik  |  Rata-rata = ${m.avgTimes[0].toFixed(2)} detik/soal  |  Skor = ${m.scoreHA}/10`, 14, noteY + 7);
+    doc.text(`• HB (Hafalan Wujud Benda)        : Total Waktu = ${m.totalTimes[1].toFixed(2)} detik  |  Rata-rata = ${m.avgTimes[1].toFixed(2)} detik/soal  |  Skor = ${m.scoreHB}/10`, 14, noteY + 13.5);
+    doc.text(`• LP (Logika Perintah / Persepsi) : Total Waktu = ${m.totalTimes[2].toFixed(2)} detik  |  Rata-rata = ${m.avgTimes[2].toFixed(2)} detik/soal  |  Skor = ${m.scoreLP}/10`, 14, noteY + 20);
+    doc.text(`• MP (Motorik Mengikuti Alur)     : Total Waktu = ${m.totalTimes[3].toFixed(2)} detik  |  Rata-rata = ${m.avgTimes[3].toFixed(2)} detik/soal  |  Selesai = ${state.scores[3].correct}/10`, 14, noteY + 26.5);
+    doc.text(`• Catatan: Rincian Raw Data per percobaan (Soal 1 s.d. Soal 10) untuk perhitungan uji ANOVA tersedia pada Halaman 2.`, 14, noteY + 35);
 
-    doc.setTextColor(60, 70, 65);
+    // ==================== HALAMAN 2: RAW DATA PERCOBAAN (SOAL 1-10) UNTUK ANOVA ====================
+    doc.addPage('a4', 'landscape');
+
+    doc.setFillColor(45, 106, 91);
+    doc.rect(0, 0, 297, 22, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text(`RAW DATA PERCOBAAN (SOAL 1–10) UNTUK UJI ANOVA — ${p.nama.toUpperCase()} (${p.nim})`, 14, 10);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
-    doc.text(`• Rata-rata waktu respon HA (Tebak Gambar): ${avgTimes[0]} detik  |  HB (Stroop Test): ${avgTimes[1]} detik  |  LP (Persepsi Labirin): ${avgTimes[2]} detik`, 14, noteY + 7);
-    doc.text(`• Rata-rata waktu per lintasan MP (Motorik Mengikuti Alur): ${avgTimes[3]} detik (Total akumulasi 10 lintasan: ${m.mpTotalSeconds.toFixed(2)} detik)`, 14, noteY + 13);
-    doc.text(`• Tingkat Stres Subjektif Pasca-Tes: ${state.stressLabel}`, 14, noteY + 19);
+    doc.text(`Halaman 2 dari 2   |   Waktu Pengujian: ${nowStr}`, 14, 17);
 
-    const filename = `Hasil_Kognitif_${p.nim}_${p.nama.replace(/\s+/g, '_')}.pdf`;
+    // Definisi 9 Kolom Raw Data (Total lebar = 269 mm, mulai X = 14)
+    const rawCols = [
+        { w: 23, group: 'Trial', sub: 'Soal Ke-' },
+        { w: 30, group: 'HA (Tebak Gambar)', sub: 'Waktu (dtk)' },
+        { w: 26, group: '', sub: 'Skor (1/0)' },
+        { w: 30, group: 'HB (Stroop Test)', sub: 'Waktu (dtk)' },
+        { w: 26, group: '', sub: 'Skor (1/0)' },
+        { w: 30, group: 'LP (Persepsi Labirin)', sub: 'Waktu (dtk)' },
+        { w: 26, group: '', sub: 'Skor (1/0)' },
+        { w: 32, group: 'MP (Motorik Mengikuti Alur)', sub: 'Waktu (dtk)' },
+        { w: 46, group: '', sub: 'Status / Skor' }
+    ];
+
+    const rTopY = 28;
+    const rHead1H = 9;
+    const rHead2H = 8;
+    const rRowH = 10.5;
+
+    // Header Grup (Baris 1)
+    curX = startX;
+    doc.setDrawColor(180, 195, 187);
+    doc.setLineWidth(0.3);
+
+    // Kolom 0: Trial
+    doc.setFillColor(226, 236, 231);
+    doc.rect(curX, rTopY, rawCols[0].w, rHead1H, 'FD');
+    doc.setTextColor(27, 54, 45);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text('Trial', curX + rawCols[0].w / 2, rTopY + 6, { align: 'center' });
+    curX += rawCols[0].w;
+
+    // Grup HA, HB, LP, MP (masing-masing gabung 2 kolom)
+    const groups = [
+        { w: rawCols[1].w + rawCols[2].w, label: 'HA — Hafalan Angka / Visual' },
+        { w: rawCols[3].w + rawCols[4].w, label: 'HB — Hafalan Wujud Benda' },
+        { w: rawCols[5].w + rawCols[6].w, label: 'LP — Logika Perintah' },
+        { w: rawCols[7].w + rawCols[8].w, label: 'MP — Motorik Mengikuti Alur' }
+    ];
+
+    groups.forEach(g => {
+        doc.setFillColor(226, 236, 231);
+        doc.rect(curX, rTopY, g.w, rHead1H, 'FD');
+        doc.setTextColor(27, 54, 45);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.text(g.label, curX + g.w / 2, rTopY + 6, { align: 'center' });
+        curX += g.w;
+    });
+
+    // Sub-Header (Baris 2)
+    curX = startX;
+    const rSubY = rTopY + rHead1H;
+    rawCols.forEach(c => {
+        doc.setFillColor(243, 247, 245);
+        doc.rect(curX, rSubY, c.w, rHead2H, 'FD');
+        doc.setTextColor(65, 80, 73);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8);
+        doc.text(c.sub, curX + c.w / 2, rSubY + 5.5, { align: 'center' });
+        curX += c.w;
+    });
+
+    // Isi Data Soal 1 s.d. 10
+    let curY = rSubY + rHead2H;
+    for (let i = 0; i < 10; i++) {
+        const tHA = state.scores[0].trials[i] || { waktu: 0, skor: 0 };
+        const tHB = state.scores[1].trials[i] || { waktu: 0, skor: 0 };
+        const tLP = state.scores[2].trials[i] || { waktu: 0, skor: 0 };
+        const tMP = state.scores[3].trials[i] || { waktu: 0, status: '-' };
+
+        const rowVals = [
+            `Soal ${i + 1}`,
+            tHA.waktu.toFixed(2),
+            `${tHA.skor}`,
+            tHB.waktu.toFixed(2),
+            `${tHB.skor}`,
+            tLP.waktu.toFixed(2),
+            `${tLP.skor}`,
+            tMP.waktu.toFixed(2),
+            tMP.status
+        ];
+
+        curX = startX;
+        doc.setFillColor(i % 2 === 0 ? 255 : 250, i % 2 === 0 ? 255 : 252, i % 2 === 0 ? 255 : 251);
+        rowVals.forEach((val, cIdx) => {
+            doc.rect(curX, curY, rawCols[cIdx].w, rRowH, 'FD');
+            doc.setTextColor(30, 41, 35);
+            doc.setFont('helvetica', cIdx === 0 ? 'bold' : 'normal');
+            doc.setFontSize(8.5);
+            doc.text(val, curX + rawCols[cIdx].w / 2, curY + 6.8, { align: 'center' });
+            curX += rawCols[cIdx].w;
+        });
+        curY += rRowH;
+    }
+
+    // Baris Total (Sum)
+    const sumVals = [
+        'TOTAL',
+        m.totalTimes[0].toFixed(2),
+        `${m.scoreHA}`,
+        m.totalTimes[1].toFixed(2),
+        `${m.scoreHB}`,
+        m.totalTimes[2].toFixed(2),
+        `${m.scoreLP}`,
+        m.totalTimes[3].toFixed(2),
+        `${state.scores[3].correct} / 10`
+    ];
+
+    curX = startX;
+    sumVals.forEach((val, cIdx) => {
+        doc.setFillColor(240, 245, 242);
+        doc.rect(curX, curY, rawCols[cIdx].w, rRowH, 'FD');
+        doc.setTextColor(27, 54, 45);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text(val, curX + rawCols[cIdx].w / 2, curY + 6.8, { align: 'center' });
+        curX += rawCols[cIdx].w;
+    });
+    curY += rRowH;
+
+    // Baris Rata-rata (Mean)
+    const meanVals = [
+        'MEAN',
+        m.avgTimes[0].toFixed(2),
+        (m.scoreHA / 10).toFixed(2),
+        m.avgTimes[1].toFixed(2),
+        (m.scoreHB / 10).toFixed(2),
+        m.avgTimes[2].toFixed(2),
+        (m.scoreLP / 10).toFixed(2),
+        m.avgTimes[3].toFixed(2),
+        (state.scores[3].correct / 10).toFixed(2)
+    ];
+
+    curX = startX;
+    meanVals.forEach((val, cIdx) => {
+        doc.setFillColor(226, 239, 233);
+        doc.rect(curX, curY, rawCols[cIdx].w, rRowH, 'FD');
+        doc.setTextColor(27, 54, 45);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.text(val, curX + rawCols[cIdx].w / 2, curY + 6.8, { align: 'center' });
+        curX += rawCols[cIdx].w;
+    });
+
+    const filename = `Hasil_Kognitif_ANOVA_${p.nim}_${p.nama.replace(/\s+/g, '_')}.pdf`;
     doc.save(filename);
 });
 

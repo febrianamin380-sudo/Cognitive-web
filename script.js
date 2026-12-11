@@ -69,7 +69,7 @@ const MODULE_BRIEFINGS = [
             <ul>
                 <li>Terdapat <strong>10 soal</strong> berurutan dengan waktu menjawab <strong>15 detik</strong> per soal.</li>
                 <li>Dimulai dari <strong>3 bola</strong> pada soal ke-1, bertambah +1 tiap soal hingga <strong>maksimal 5 lintasan</strong>.</li>
-                <li>Mulai soal ke-2 dst., bola diluncurkan secara bertahap dengan <strong>interval 2 detik</strong> antar bola. Tebak bola mana yang mencapai garis <strong>FINISH</strong> lebih dulu!</li>
+                <li>Seluruh bola diluncurkan <strong>bersamaan</strong> dan akan muncul kembali setiap jeda <strong>2 detik</strong> setelah balapan selesai hingga Anda memilih pemenangnya!</li>
             </ul>
         `
     },
@@ -116,7 +116,6 @@ const breakTimerPill = document.getElementById('break-timer-pill');
 const breakCountdownEl = document.getElementById('break-countdown');
 const briefingTitle = document.getElementById('briefing-title');
 const briefingSubtitle = document.getElementById('briefing-subtitle');
-const motionBox = document.getElementById('motion-box');
 const motionCanvas = document.getElementById('motion-canvas');
 const motionProgressFill = document.getElementById('motion-progress-fill');
 const briefingContent = document.getElementById('briefing-content');
@@ -294,12 +293,12 @@ function runMotionGraphic(stageIdx) {
             ctx.fillStyle = '#2d6a5b';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('Bola muncul berinterval 2 detik (Soal 2+) — Tebak pemenang dalam 15 detik!', w / 2, 22);
+            ctx.fillText('Semua bola meluncur BERSAMAAN & berulang tiap jeda 2 detik (Batas 15 detik)', w / 2, 22);
 
             const lanes = [
-                { y: 62, color: '#c0392b', speed: 95, delay: 0, label: '#1' },
-                { y: 112, color: '#2471a3', speed: 145, delay: 1.0, label: '#2' },
-                { y: 162, color: '#1e8449', speed: 105, delay: 2.0, label: '#3' }
+                { y: 62, color: '#c0392b', speed: 120, label: '#1' },
+                { y: 112, color: '#2471a3', speed: 165, label: '#2' },
+                { y: 162, color: '#1e8449', speed: 135, label: '#3' }
             ];
 
             lanes.forEach(l => {
@@ -316,8 +315,7 @@ function runMotionGraphic(stageIdx) {
                 ctx.font = 'bold 12px sans-serif';
                 ctx.fillText(l.label, 38, l.y + 4);
 
-                const activeT = Math.max(0, loop - l.delay);
-                const bx = 65 + Math.min(520, activeT * l.speed);
+                const bx = 65 + Math.min(520, loop * l.speed);
                 const by = bx > 240 ? l.y + 12 : l.y;
                 if (bx < 400 || loop > 4.6) {
                     ctx.beginPath();
@@ -336,7 +334,7 @@ function runMotionGraphic(stageIdx) {
             } else {
                 ctx.fillStyle = '#2e7d5b';
                 ctx.font = 'bold 13px sans-serif';
-                ctx.fillText('✔ Bola #2 menyalip dan mencapai FINISH lebih dulu!', w / 2, 204);
+                ctx.fillText('✔ Bola #2 mencapai garis FINISH lebih dahulu!', w / 2, 204);
             }
 
             ctx.beginPath();
@@ -456,7 +454,6 @@ function showStageBriefing(stageIdx) {
         }, 1000);
         activeTimers.push(breakInterval);
     } else {
-        // Tahap 1: Penjelasan soal ke-1 (peserta langsung bisa klik Mulai kapan saja)
         breakTimerPill.classList.add('hidden');
         motionProgressFill.parentElement.classList.add('hidden');
         questionCounter.textContent = 'Penjelasan Soal 1';
@@ -587,7 +584,7 @@ const MEMORY_SYMBOL_BANK = [
 ];
 
 // Progresi jumlah gambar sesuai revisi: 3 -> 4 -> 6 -> maksimal 8 gambar
-const MEMORY_CARD_PROGRESSION = [3, 4, 6, 6, 8, 8, 10, 10, 12, 12];
+const MEMORY_CARD_PROGRESSION = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
 
 function renderMemoryTest(qIdx) {
     const cardCount = MEMORY_CARD_PROGRESSION[qIdx];
@@ -721,18 +718,16 @@ function renderStroopTest(qIdx) {
 
 /* ==========================================================================
    SOAL 3 (LP): PERSEPSI VISUAL BALAPAN LABIRIN
-   - Soal 1: 3 bola bersamaan
-   - Soal 2..10: Bola bertambah +1 (maks 5 lintasan), muncul interval 2 detik
+   - Semua bola muncul dan meluncur BERSAMAAN
+   - Setelah balapan selesai (semua sampai finish), jeda 2 detik lalu muncul lagi (looping)
    - Waktu menjawab: 15 detik per soal
    ========================================================================== */
 function renderVisualPerceptionMaze(qIdx) {
     const ballCount = Math.min(5, 3 + qIdx);
-    const spawnIntervalSec = qIdx === 0 ? 0 : 2.0; // Soal ke-2 dst. muncul tiap interval 2 detik
+    const repeatPauseSec = 2.0; // Jeda 2 detik setelah ronde selesai sebelum muncul ulang bersamaan
     testTitle.textContent = 'Soal 3 (LP): Persepsi Visual Jarak & Kecepatan Labirin';
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${ballCount} Lintasan • Batas 15 Detik`;
-    testInstruction.textContent = qIdx === 0
-        ? `Amati ${ballCount} bola berlomba di lintasan labirin. Tebak bola nomor berapa yang mencapai FINISH lebih dulu (waktu 15 detik)!`
-        : `Perhatikan! Bola muncul bergantian dengan interval 2 detik pada ${ballCount} lintasan labirin. Hitung jarak & kecepatan—tebak bola mana yang mencapai FINISH lebih dulu (waktu 15 detik)!`;
+    testInstruction.textContent = `Amati ${ballCount} bola yang meluncur bersamaan di lintasan labirin (balapan akan berulang tiap jeda 2 detik). Tebak bola nomor berapa yang mencapai FINISH lebih dulu dalam 15 detik!`;
 
     const ballColors = [
         { hex: '#c0392b', name: 'Merah' },
@@ -756,9 +751,6 @@ function renderVisualPerceptionMaze(qIdx) {
     const startX = 45;
     const finishX = 615;
     const occluderX = 425;
-
-    // Urutan kemunculan acak untuk soal ke-2 dst. agar tidak selalu bola #1 yang keluar duluan
-    const spawnOrder = Array.from({ length: ballCount }, (_, k) => k).sort(() => Math.random() - 0.5);
 
     for (let i = 0; i < ballCount; i++) {
         const baseY = 25 + i * laneHeight + laneHeight / 2;
@@ -791,10 +783,9 @@ function renderVisualPerceptionMaze(qIdx) {
             });
         }
 
-        const delaySec = spawnOrder[i] * spawnIntervalSec;
-        // Kecepatan disesuaikan agar bola yang muncul belakangan tetap berpeluang menyalip bola awal
-        const speedPxPerSec = 115 + Math.random() * 95;
-        const finishTimeSec = delaySec + (totalLen / speedPxPerSec);
+        // Kecepatan bervariasi per lintasan, namun start bersamaan (t = 0)
+        const speedPxPerSec = 150 + Math.random() * 85;
+        const finishTimeSec = totalLen / speedPxPerSec;
 
         tracks.push({
             id: i + 1,
@@ -802,16 +793,20 @@ function renderVisualPerceptionMaze(qIdx) {
             colorName: ballColors[i].name,
             pts,
             totalLen,
-            delaySec,
             speedPxPerSec,
             finishTimeSec
         });
     }
 
     let winnerTrack = tracks[0];
+    let slowestFinishSec = tracks[0].finishTimeSec;
     tracks.forEach(t => {
         if (t.finishTimeSec < winnerTrack.finishTimeSec) winnerTrack = t;
+        if (t.finishTimeSec > slowestFinishSec) slowestFinishSec = t.finishTimeSec;
     });
+
+    // Total durasi 1 siklus = waktu bola paling lambat sampai finish + jeda 2 detik sebelum muncul lagi
+    const cycleDurationSec = slowestFinishSec + repeatPauseSec;
 
     const btnGrid = document.createElement('div');
     btnGrid.className = 'race-options';
@@ -854,9 +849,13 @@ function renderVisualPerceptionMaze(qIdx) {
     state.questionStartTime = performance.now();
 
     function drawRace(now) {
-        const elapsedSec = (now - state.questionStartTime) / 1000;
+        const totalElapsedSec = (now - state.questionStartTime) / 1000;
+        const cycleTime = totalElapsedSec % cycleDurationSec;
+        const isWaitingNextRound = cycleTime > slowestFinishSec;
+
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+        // Gambar lintasan labirin
         tracks.forEach(t => {
             ctx.beginPath();
             ctx.strokeStyle = '#dce4df';
@@ -876,6 +875,7 @@ function renderVisualPerceptionMaze(qIdx) {
             ctx.fillText(`#${t.id}`, 12, t.pts[0].y + 4);
         });
 
+        // Garis Finish
         ctx.beginPath();
         ctx.strokeStyle = '#2e7d5b';
         ctx.lineWidth = 4;
@@ -883,19 +883,18 @@ function renderVisualPerceptionMaze(qIdx) {
         ctx.lineTo(finishX, canvas.height - 12);
         ctx.stroke();
 
+        // Gambar seluruh bola secara BERSAMAAN
         tracks.forEach(t => {
-            if (elapsedSec < t.delaySec) {
-                // Bola belum meluncur (menunggu interval 2 detik)
+            if (isWaitingNextRound && !state.answered) {
                 ctx.beginPath();
                 ctx.strokeStyle = t.color;
-                ctx.lineWidth = 2;
-                ctx.arc(startX, t.pts[0].y, 7, 0, Math.PI * 2);
+                ctx.lineWidth = 2.5;
+                ctx.arc(startX, t.pts[0].y, 8, 0, Math.PI * 2);
                 ctx.stroke();
                 return;
             }
 
-            const runSec = elapsedSec - t.delaySec;
-            const currentDist = Math.min(t.totalLen, runSec * t.speedPxPerSec);
+            const currentDist = Math.min(t.totalLen, cycleTime * t.speedPxPerSec);
             const pos = getPosAtDist(t, currentDist);
 
             if (pos.x < occluderX || state.answered) {
@@ -906,15 +905,24 @@ function renderVisualPerceptionMaze(qIdx) {
             }
         });
 
+        // Zona Penutup Prediksi
         if (!state.answered) {
             ctx.fillStyle = 'rgba(71, 88, 79, 0.94)';
             ctx.fillRect(occluderX, 12, finishX - occluderX - 6, canvas.height - 24);
             ctx.fillStyle = '#ffffff';
             ctx.font = 'bold 13px sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('ZONA PREDIKSI LABIRIN', (occluderX + finishX) / 2, canvas.height / 2 - 4);
-            ctx.font = '11px sans-serif';
-            ctx.fillText('(Estimasi jarak & kecepatan)', (occluderX + finishX) / 2, canvas.height / 2 + 14);
+
+            if (isWaitingNextRound) {
+                const remainPause = Math.max(0, cycleDurationSec - cycleTime).toFixed(1);
+                ctx.fillText('MENGULANG BALAPAN...', (occluderX + finishX) / 2, canvas.height / 2 - 4);
+                ctx.font = '11px sans-serif';
+                ctx.fillText(`Muncul bersamaan dalam ${remainPause}s`, (occluderX + finishX) / 2, canvas.height / 2 + 14);
+            } else {
+                ctx.fillText('ZONA PREDIKSI LABIRIN', (occluderX + finishX) / 2, canvas.height / 2 - 4);
+                ctx.font = '11px sans-serif';
+                ctx.fillText('(Estimasi jarak & kecepatan)', (occluderX + finishX) / 2, canvas.height / 2 + 14);
+            }
             ctx.textAlign = 'left';
         }
 

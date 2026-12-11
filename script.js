@@ -587,7 +587,7 @@ const MEMORY_SYMBOL_BANK = [
 ];
 
 // Progresi jumlah gambar sesuai revisi: 3 -> 4 -> 6 -> maksimal 8 gambar
-const MEMORY_CARD_PROGRESSION = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
+const MEMORY_CARD_PROGRESSION = [3, 4, 6, 6, 8, 8, 10, 10, 12, 12];
 
 function renderMemoryTest(qIdx) {
     const cardCount = MEMORY_CARD_PROGRESSION[qIdx];

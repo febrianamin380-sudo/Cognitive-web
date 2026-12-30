@@ -61,12 +61,12 @@ const MODULE_BRIEFINGS = [
 const hostLines = [
   [
     [
-      "10 soal",
-      "3–8 gambar",
-      "5 dtk + 5 dtk"
+      "10 soal acak",
+      "3 → 4 → 6 → 8 gambar",
+      "5 dtk hafal / 5 dtk jawab"
     ],
     [
-      "Siap? Hafalkan posisi gambar dalam 5 detik!",
+      "Ingat posisi enam gambar ini. Kamu punya 5 detik!",
       "Lihat, kartunya menutup otomatis. Ingat letak apelnya?",
       "Ketuk posisi apel sebelum 5 detik habis!"
     ]
@@ -98,8 +98,8 @@ const hostLines = [
   [
     [
       "10 soal",
-      "3 × 45 dtk",
-      "7 × 30 dtk"
+      "3 jalur × 45 dtk",
+      "7 labirin × 30 dtk"
     ],
     [
       "Tahan titik hijau, lalu ikuti jalurnya!",
@@ -111,7 +111,7 @@ const hostLines = [
     [
       "5 level",
       "1 pilihan",
-      "Tanpa batas"
+      "Tanpa timer"
     ],
     [
       "Hore! Semua tes kognitif dan motorik sudah selesai!",
@@ -292,30 +292,33 @@ function runMotionGraphic(stage) {
         ctx.restore();
     }
     function memory(t){
-        const win=t>=4.25;
-        if(t<2.45)label('Hafalkan posisinya',320,74,34);
+        const center=motionCanvas.width/(2*ctx.getTransform().a);
+        const icons=['🌿','🍎','🌙','🔑','🚲','☀️'];
+        const target=1, width=154, gap=20;
+        const x=i=>center+(i%3-1)*(width+gap);
+        const y=i=>150+Math.floor(i/3)*143;
+        if(t<2.45)label('Hafalkan posisinya',center,45,34);
         else{
-            box(147,29,346,89,45,'white',5);
-            label('Cari gambar',275,75,30);
-            label('🍎',434,74,53);
+            box(center-156,9,312,63,32,'white',4);
+            label('Cari gambar',center-35,42,29);
+            label(icons[target],center+100,42,43);
         }
-        ['🌿','🍎','🌙'].forEach((icon,i)=>{
-            const x=136+184*i;
-            const angle=Math.PI*(ease((t-1.8)*2)-Number(i===1)*ease((t-4.25)*2));
+        icons.forEach((icon,i)=>{
+            const angle=Math.PI*(ease((t-1.8)*2)-Number(i===target)*ease((t-4.25)*2));
             const front=Math.cos(angle)>0;
             ctx.save();
-            ctx.translate(x,239);
+            ctx.translate(x(i),y(i));
             ctx.scale(Math.max(.005,Math.abs(Math.cos(angle))),1);
             ctx.transform(1,.12*Math.sin(angle),0,1,0,0);
-            box(-79,-94,158,188,29,front?(win&&i===1?'#82efba':'white'):'#795bfd',10);
-            label(front?icon:'?',0,6,89,front?navy:'white');
+            box(-width/2,-61,width,122,24,front?(t>=4.25&&i===target?'#82efba':'white'):'#795bfd',7);
+            label(front?icon:'?',0,5,73,front?navy:'white');
             ctx.restore();
         });
         if(t>2.65){
             const p=ease((t-2.65)/1.6);
-            pointer(573-235*p,354-90*p,Math.sin(Math.PI*ease((t-4.1)*3)));
+            pointer(550+(x(target)+25-550)*p,295+(y(target)+13-295)*p,Math.sin(Math.PI*ease((t-4.1)*3)));
         }
-        stars(320,237,t-4.25);
+        stars(x(target),y(target),t-4.25);
     }
     function stroop(t){
         const win=t>=3;

@@ -1,4 +1,4 @@
-const cacheName = 'ergonomi-v4';
+const cacheName = 'ergonomi-v5';
 const files = ['./','index.html','style.css','script.js','manifest.json','supabase.js','jspdf.umd.min.js','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(cacheName).then(c => c.addAll(files))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys =>

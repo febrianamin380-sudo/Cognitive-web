@@ -15,10 +15,22 @@ const server=require('http').createServer((req,res)=>{
  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
  await p.clock.fastForward(3000);
  const check=()=>p.evaluate(()=>[document.body.scrollWidth,document.querySelector('section:not(.hidden)').id]);
- console.log(await check());await p.screenshot({path:"preview.png",animations:"disabled"});
+ console.log(await check());
  await p.evaluate(()=>{['Test','001',20,'Laki-laki',7,30000].forEach((v,i)=>loginForm.elements[i].value=v);loginForm.requestSubmit()});
  for(let i=0;i<5;i++){
- if(i)await p.clock.fastForward(30100);
+  const speakers=[];
+ for(const delay of [300,3400,3400]){
+    await p.clock.fastForward(delay);
+    speakers.push(await p.evaluate(()=>hostPanel.dataset.speaker));
+    for(const [width,height] of [[320,568],[375,810],[740,360]]){
+      await p.setViewportSize({width,height});
+      const fits=await p.evaluate(()=>document.body.scrollHeight<=innerHeight && document.body.scrollWidth<=innerWidth && motionCanvas.clientHeight>100 && startModuleBtn.disabled && document.querySelectorAll('.guide.speaking').length===1);
+      if(!fits)throw Error('Layout/timer '+i+' '+width);
+    }
+ }
+ if(speakers.join()!=='0,1,2')throw Error('Speakers '+speakers);
+ await p.setViewportSize({width:375,height:810});
+ await p.clock.fastForward(23000);
  await p.evaluate(()=>startModuleBtn.click());
  console.log(await check());
  if(i===4){await p.evaluate(()=>document.querySelector('.stress-card').click());break}
@@ -38,3 +50,4 @@ const server=require('http').createServer((req,res)=>{
  await p.context().setOffline(true);await p.reload();console.log('offline',await check());
  }finally{await b.close();server.close()}
 });
+

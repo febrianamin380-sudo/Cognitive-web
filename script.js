@@ -58,6 +58,81 @@ const MODULE_BRIEFINGS = [
     ]}
 ];
 
+const hostLines = [
+  [
+    [
+      "10 soal",
+      "3–8 gambar",
+      "5 dtk + 5 dtk"
+    ],
+    [
+      "Siap? Hafalkan posisi gambar dalam 5 detik!",
+      "Lihat, kartunya menutup otomatis. Ingat letak apelnya?",
+      "Ketuk posisi apel sebelum 5 detik habis!"
+    ]
+  ],
+  [
+    [
+      "10 soal",
+      "5 dtk/soal",
+      "Acak unik"
+    ],
+    [
+      "Fokus pada warna tinta, ya!",
+      "Tulisannya BIRU, tapi warna tintanya MERAH.",
+      "Ketuk MERAH! Kamu punya 5 detik per soal."
+    ]
+  ],
+  [
+    [
+      "10 soal",
+      "3–5 lintasan",
+      "15 dtk/soal"
+    ],
+    [
+      "Perhatikan semua bola mulai bersamaan!",
+      "Tebak siapa yang sampai duluan di balik awan.",
+      "Jeda 2 detik sebelum balapan diulang. Jawab dalam 15 detik!"
+    ]
+  ],
+  [
+    [
+      "10 soal",
+      "3 × 45 dtk",
+      "7 × 30 dtk"
+    ],
+    [
+      "Tahan titik hijau, lalu ikuti jalurnya!",
+      "Tetap di jalur sampai bintang biru. Jangan lepaskan dulu!",
+      "3 jalur berkelok, lalu 7 labirin. Perhatikan waktunya!"
+    ]
+  ],
+  [
+    [
+      "5 level",
+      "1 pilihan",
+      "Tanpa batas"
+    ],
+    [
+      "Hore! Semua tes kognitif dan motorik sudah selesai!",
+      "Tarik napas perlahan dan istirahatkan matamu.",
+      "Pilih perasaanmu dari 1 (rileks) hingga 5 (stres)."
+    ]
+  ]
+];
+const hostPanel=document.getElementById('hosts');
+const bubble=document.getElementById('dialogue');
+const hosts=['Biru','Merah','Kuning'].map((name,i)=>{
+    const host=document.createElement('div');
+    host.className='guide';
+    host.innerHTML='<svg viewBox="0 0 100 85" aria-hidden="true"><g class="eyes">'+
+        [30,70].map(x=>'<circle cx="'+x+'" cy="34" r="19" fill="white"/><circle cx="'+(x+4-i*4)+'" cy="40" r="11"/><circle cx="'+(x+1-i*4)+'" cy="36" r="3" fill="white"/>').join('')+
+        '</g><path class="smile" d="M35 61 Q50 76 65 61" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><g class="talk"><ellipse cx="50" cy="65" rx="15" ry="12"/><ellipse cx="50" cy="71" rx="9" ry="5" fill="#ff798d"/></g></svg>';
+    host.dataset.name=name;
+    hostPanel.append(host);
+    return host;
+});
+
 // Referensi DOM
 const loginScreen = document.getElementById('login-screen');
 const briefingScreen = document.getElementById('briefing-screen');
@@ -277,8 +352,9 @@ function runMotionGraphic(stage) {
             ctx.setLineDash([]);
             const p=Math.max(0,Math.min(1,(t-.45)/[3.5,2.7,3.28][i]));
             const x=65+500*p,h=trackY(p);
+            if(i===1 && t>=3.15)circle(x,h,42+5*Math.cos(t*10),"#ffc730");
             circle(x,h,36,'white');
-            circle(x,h,32,c);
+            circle(x,h,32,i===1 && t>=3.15 && Math.sin(t*10)>0?"#58b5ff":c);
             for(const k of [-11,11]){
                 circle(x+k,h-11,10,'white');
                 circle(x+k+3,h-11,5,navy);
@@ -356,9 +432,26 @@ function runMotionGraphic(stage) {
         });
     }
     const draw=[memory,stroop,race,trace,moods][stage];
+    let lastSpeaker=-1;
     function animate(now){
         box(0,0,640,400,0,['#eaeaff','#e6efff','#f1f6ff','#e0eeff','#fff'][stage]);
-        draw(Math.max(0,now-start)/1000%duration);
+        const time=Math.max(0,now-start)/1000%10;
+        const speaker=Math.floor(time*3/10);
+        if(speaker!==lastSpeaker){
+            lastSpeaker=speaker;
+            hosts.forEach((host,i)=>host.classList.toggle('speaking',speaker===i));
+            hostPanel.dataset.speaker=speaker;
+            bubble.textContent=hostLines[stage][1][speaker];
+            bubble.setAttribute('aria-label',hosts[speaker].dataset.name+' berkata, '+bubble.textContent);
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+                bubble.animate([{scale:'.88',opacity:.2},{scale:'1.04',offset:.7},{scale:'1'}],300);
+            }
+        }
+        // Satu putaran demo mengikuti tiga giliran bicara.
+        const demoTime=stage===2 ? (time<8?time*3.95/8:3.95+time-8)
+            :stage===0 ? (time<3.33?time*.54:1.8+(time-3.33)*.628)
+            :time*duration/10;
+        draw(demoTime);
         motionRaf=requestAnimationFrame(animate);
     }
     animate(start);
@@ -369,45 +462,35 @@ function showStageBriefing(stageIdx) {
     briefingScreen.classList.remove('hidden');
 
     const info = MODULE_BRIEFINGS[stageIdx];
-    const hasBreak=stageIdx>0;
+
     briefingBadge.textContent='MODUL 0'+(stageIdx+1)+' / 05';
     briefingTitle.textContent=info.title;
-    const icons=stageIdx===4?['♡','☺','✓']:['◎','◷','➜'];
-    briefingContent.innerHTML=info.steps.map((step,i)=>
-        '<li><span aria-hidden="true">'+icons[i]+'</span>'+step+'</li>').join('');
+    briefingContent.innerHTML=hostLines[stageIdx][0].map(text=>'<li>'+text+'</li>').join('');
     motionCanvas.setAttribute('aria-label','Demo '+info.title+'. '+info.steps.join(' '));
     runMotionGraphic(stageIdx);
     window.scrollTo(0,0);
-    startModuleBtn.disabled = hasBreak;
+    startModuleBtn.disabled = true;
+    breakTimerPill.classList.remove('hidden');
+    motionProgressFill.parentElement.classList.remove('hidden');
+    questionCounter.textContent = 'Istirahat 30 Detik';
 
-    if (hasBreak) {
-        breakTimerPill.classList.remove('hidden');
-        motionProgressFill.parentElement.classList.remove('hidden');
-        questionCounter.textContent = 'Istirahat 30 Detik';
-
-        const end = Date.now() + 30000;
-        function tick() {
-            const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-            breakCountdownEl.textContent = left + 's';
-            motionProgressFill.style.width = left / 30 * 100 + '%';
-            startModuleBtn.textContent = 'Mulai setelah jeda';
-            if (!left) {
-                clearInterval(breakInterval);
-                breakTimerPill.classList.add('hidden');
-                motionProgressFill.parentElement.classList.add('hidden');
-                startModuleBtn.disabled = false;
-                startModuleBtn.textContent = 'Mulai →';
-            }
+    const end = Date.now() + 30000;
+    function tick() {
+        const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        breakCountdownEl.textContent = left + 's';
+        motionProgressFill.style.width = left / 30 * 100 + '%';
+        startModuleBtn.textContent = 'Mulai setelah jeda';
+        if (!left) {
+            clearInterval(breakInterval);
+            breakTimerPill.classList.add('hidden');
+            motionProgressFill.parentElement.classList.add('hidden');
+            startModuleBtn.disabled = false;
+            startModuleBtn.textContent = 'Mulai →';
         }
-        const breakInterval = setInterval(tick, 200);
-        tick();
-        activeTimers.push(breakInterval);
-    } else {
-        breakTimerPill.classList.add('hidden');
-        motionProgressFill.parentElement.classList.add('hidden');
-        questionCounter.textContent = 'Penjelasan Soal 1';
-        startModuleBtn.textContent = 'Mulai →';
     }
+    const breakInterval = setInterval(tick, 200);
+    tick();
+    activeTimers.push(breakInterval);
 }
 
 function proceedFromBriefing() {

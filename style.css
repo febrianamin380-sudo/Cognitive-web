@@ -654,13 +654,22 @@ small{font-weight:800;color:#286dc2;letter-spacing:.17em;font-size:11px}
 .btn,.race-btn,.stroop-btn{min-height:48px;border-radius:36px}
 .btn{padding:15px 20px;font-weight:750;font-size:16px}
 .btn-primary{margin-top:5px}
-#splash{position:fixed;inset:0;z-index:10;background:#1a1a1a;color:white;display:grid;place-content:center;justify-items:center;gap:22px;animation:leave .3s 2.2s both}
-#splash i{display:block;background:white;border-radius:20px;width:63px;height:19px;position:relative;animation:turn .9s .25s both}
-#splash i:after{content:'';position:absolute;right:-29px;width:19px;height:19px;background:white;border-radius:50%;animation:dot .9s .25s both}
-#splash b{font-size:23px;letter-spacing:.09em;animation:enter .5s 1s both}
+#splash{position:fixed;inset:0;z-index:10;background:white;display:grid;place-items:center;animation:leave .3s 2.2s both}
+#splash svg{width:min(72vw,60dvh,340px);height:auto}
+#splash path,#splash text{
+    font-family:Arial,sans-serif;transform-box:fill-box;transform-origin:center;
+    animation:lab-rise .62s cubic-bezier(.22,.8,.35,1.28) both;
+}
+#splash .axis{animation-delay:.16s}
+#splash .wave{animation-delay:.32s}
+#splash .gold{animation-delay:.52s;transform-origin:left top}
+#splash text{animation:enter .5s .95s both}
+@keyframes lab-rise{from{opacity:0;transform:translateY(16px) scale(.87)}}
 @keyframes leave{to{opacity:0;visibility:hidden}}
-@keyframes turn{to{transform:rotate(-45deg)}}
-@keyframes dot{to{transform:translate(-38px,31px)}}
+@media(prefers-reduced-motion:reduce){
+    #splash path,#splash text{animation:none}
+    #splash{animation-delay:.65s}
+}
 @keyframes enter{from{opacity:0;transform:translateY(18px)}}
 .card:not(.hidden){animation:enter .42s cubic-bezier(.2,.8,.3,1.2)}
 #waves{position:fixed;bottom:0;left:0;width:100%;height:10vh;pointer-events:none;z-index:-1}

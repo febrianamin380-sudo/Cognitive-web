@@ -1,6 +1,6 @@
 ﻿const {chromium}=require('playwright-core'),fs=require('fs');
 const server=require('http').createServer((req,res)=>{
- const file=req.url==='/'?'index.html':req.url.slice(1);
+ const file=req.url.split('?')[0].slice(1)||'index.html';
  if(!/^[\w.-]+$/.test(file)||!fs.existsSync(file))return res.writeHead(404).end();
  res.setHeader('Content-Type',({'css':'text/css','js':'text/javascript','html':'text/html','png':'image/png','json':'application/json'})[file.split('.').pop()]||'text/plain');
  res.end(fs.readFileSync(file))

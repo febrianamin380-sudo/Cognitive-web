@@ -1,4 +1,4 @@
-// ==========================================================================
+﻿// ==========================================================================
 // KONFIGURASI SUPABASE
 // ==========================================================================
 const SUPABASE_URL = 'https://iggcevmggkvotckzehiz.supabase.co';
@@ -153,7 +153,15 @@ function startCountdown(seconds, onExpire) {
     const deadline = performance.now() + seconds * 1000;
     questionDeadline = deadline;
     let remaining = seconds;
-    countdownText.textContent = `${remaining.toFixed(1)}s`;
+    countdownText.textContent = seconds.toFixed(1)+'s';
+    const meter = document.createElement('div');
+    meter.className='clock-track';
+    workspace.querySelector('.clock-track')?.remove();
+    (workspace.querySelector('.stroop-word') || workspace).insertAdjacentElement(
+        state.currentStage===1?'afterend':'afterbegin',meter);
+    meter.innerHTML='<i></i>';
+    meter.firstChild.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:seconds*1000,fill:'forwards'});
+    testScreen.style.setProperty('--clock','#3288ff');
 
     const intervalId = setInterval(() => {
         if (state.answered) {
@@ -162,7 +170,8 @@ function startCountdown(seconds, onExpire) {
         }
         remaining = Math.max(0, (deadline - performance.now()) / 1000);
         countdownText.textContent = `${remaining.toFixed(1)}s`;
-        if (remaining <= 3) countdownPill.classList.add('urgent');
+        testScreen.style.setProperty('--clock', remaining<2?'#ff485e':remaining<=3?'#ffbd20':'#3288ff');
+        countdownPill.classList.toggle('urgent',remaining<2);
 
         if (remaining <= 0) {
             clearInterval(intervalId);
@@ -553,19 +562,30 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, 
             mod.incomplete++;
         }
     }
-
-    feedbackMsg.textContent = customMessage;
-    feedbackMsg.className = `feedback ${isCorrect ? 'ok' : 'err'}`;
-    feedbackMsg.classList.remove('hidden');
-
-    if (state.currentStage === 4) {
-        nextBtn.textContent = 'Lihat & Unduh Laporan Hasil Tes →';
-    } else if (state.currentQuestion === 9) {
-        nextBtn.textContent = 'Selesai Modul & Lanjut Istirahat 30 Detik →';
-    } else {
-        nextBtn.textContent = 'Lanjut ke Soal Berikutnya →';
+    const motor = state.currentStage===3;
+    const expired = performance.now()>=questionDeadline;
+    feedbackMsg.textContent = motor
+        ? (isCorrect?'SELESAI · '+state.scores[3].times.at(-1)+' dtk':'BELUM SELESAI')+' · '+state.exits+' keluar'
+        : isCorrect?'TEPAT! +1':expired?'WAKTU HABIS':'COBA LAGI';
+    feedbackMsg.className='feedback '+(isCorrect?'ok':'err');
+    nextBtn.textContent='LANJUT →';
+    nextBtn.disabled=false;
+    workspace.querySelector('.clock-track i')?.getAnimations().forEach(a=>a.pause());
+    workspace.inert=true;
+    testScreen.classList.add(isCorrect?'won':'miss');
+    levelBadge.innerHTML=face(isCorrect?1:4);
+    if(isCorrect){
+        for(let i=0;i<14;i++){
+            const star=document.createElement('span');
+            star.className='spark';
+            star.textContent='✦';
+            star.style.color=colors[i%5];
+            workspace.append(star);
+            const angle=i*Math.PI/7;
+            star.animate([{transform:'scale(0)'},{opacity:1,offset:.55},{opacity:0,transform:'translate('+Math.cos(angle)*145+'px,'+Math.sin(angle)*135+'px) rotate(120deg)'}],650).onfinish=()=>star.remove();
+        }
     }
-    nextBtn.disabled = false;
+    navigator.vibrate?.(isCorrect?30:[40,30,40]);
 }
 
 function loadQuestion() {
@@ -573,7 +593,14 @@ function loadQuestion() {
     clearAllTimers();
     updateProgress();
     lockNext();
-    workspace.innerHTML = '';
+    workspace.innerHTML='';
+    workspace.inert=false;
+    testScreen.classList.remove('won','miss');
+    testScreen.dataset.stage=state.currentStage;
+    if(state.currentStage===4)progressFill.style.width='100%';
+    levelBadge.innerHTML=face(2);
+    nextBtn.textContent=state.currentStage===4?'LIHAT HASILKU':'LANJUT →';
+    workspace.animate([{opacity:.6,translate:'15px 0'},{opacity:1,translate:'0 0'}],180);
 
     switch (state.currentStage) {
         case 0:
@@ -623,9 +650,8 @@ const MEMORY_CARD_PROGRESSION = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
 
 function renderMemoryTest(qIdx) {
     const cardCount = MEMORY_CARD_PROGRESSION[qIdx];
-    testTitle.textContent = 'Soal 1 (HA): Interval Tebak Gambar';
-    levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${cardCount} Gambar • 5d Hafal / 5d Jawab`;
-    testInstruction.textContent = `Amati posisi ke-${cardCount} gambar berikut selama 5 detik. Setelah tertutup, Anda punya waktu 5 detik untuk menebak posisi gambar target!`;
+    testTitle.textContent='Tebak gambar';
+    testInstruction.textContent='Hafalkan posisi gambar';
 
     let items;
     do {
@@ -636,49 +662,43 @@ function renderMemoryTest(qIdx) {
     const targetObj = items[targetIdx];
 
     const grid = document.createElement('div');
-    grid.className = cardCount <= 6 ? 'memory-grid cols-3' : 'memory-grid';
-
-    items.forEach((obj, idx) => {
-        const card = document.createElement('div');
-        card.className = 'memory-card';
-        card.innerHTML = `<span class="icon-main">${obj.icon}</span><span class="icon-label">Kotak #${idx + 1}</span>`;
-        grid.appendChild(card);
+    grid.className='memory-grid';
+    grid.style.setProperty('--cols',cardCount===4?2:cardCount===8?4:3);
+    items.forEach((obj,idx)=>{
+        const card=document.createElement('button');
+        card.className='memory-card';
+        card.disabled=true;
+        card.style.animationDelay=idx*45+'ms';
+        card.innerHTML='<span class="flip"><span class="picture">'+obj.icon+'</span><span class="back">'+face(2)+'?</span></span>';
+        grid.append(card);
     });
     workspace.appendChild(grid);
 
     startCountdown(5, () => {
         if (state.answered) return;
-        testInstruction.innerHTML = `Waktu menghafal selesai! Di kotak manakah gambar <strong>${targetObj.icon} (${targetObj.label})</strong> berada tadi? (Waktu jawab 5 detik)`;
+        testInstruction.innerHTML='CARI POSISI INI! <b>'+targetObj.icon+'</b>';
         state.questionStartTime = performance.now();
 
         const cards = grid.querySelectorAll('.memory-card');
         cards.forEach((card, idx) => {
-            card.innerHTML = `<span class="icon-main">?</span><span class="icon-label">Pilih #${idx + 1}</span>`;
+            card.disabled=false;
+            card.classList.add('covered');
+            card.setAttribute('aria-label','Posisi '+(idx+1));
             card.addEventListener('click', () => {
-                if (state.answered) return;
-                const isCorrect = idx === targetIdx;
-                const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
-
-                cards.forEach((c, i) => {
-                    c.innerHTML = `<span class="icon-main">${items[i].icon}</span><span class="icon-label">${items[i].label}</span>`;
-                });
+                if(state.answered || performance.now()>=questionDeadline) return;
+                const isCorrect=idx===targetIdx;
+                card.classList.remove('covered');
+                cards[targetIdx].classList.remove('covered');
                 card.classList.add(isCorrect ? 'correct' : 'wrong');
                 cards[targetIdx].classList.add('correct');
 
-                completeQuestion(
-                    isCorrect,
-                    isCorrect
-                        ? `Tepat! Posisi ${targetObj.label} benar (${elapsed} detik).`
-                        : `Kurang tepat. ${targetObj.label} berada di Kotak #${targetIdx + 1} (${elapsed} detik).`
-                );
+                completeQuestion(isCorrect);
             });
         });
 
         startCountdown(5, () => {
             if (!state.answered) {
-                cards.forEach((c, i) => {
-                    c.innerHTML = `<span class="icon-main">${items[i].icon}</span><span class="icon-label">${items[i].label}</span>`;
-                });
+                cards[targetIdx].classList.remove('covered');
                 cards[targetIdx].classList.add('correct');
                 completeQuestion(false, `Waktu menjawab habis (5 detik)! ${targetObj.label} berada di Kotak #${targetIdx + 1}.`);
             }
@@ -690,9 +710,8 @@ function renderMemoryTest(qIdx) {
    SOAL 2 (HB): STROOP TEST (10 Soal Randomize, Batas Waktu 5 Detik)
    ========================================================================== */
 function renderStroopTest(qIdx) {
-    testTitle.textContent = 'Soal 2 (HB): Stroop Color-Word Test';
-    levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • Batas 5 Detik`;
-    testInstruction.textContent = 'Pilih WARNA TINTA dari tulisan di bawah ini dalam 5 detik (Abaikan arti katanya!).';
+    testTitle.textContent='Stroop';
+    testInstruction.textContent='Pilih warna tinta, abaikan kata';
 
     const palette = [
         { name: 'MERAH', hex: '#c0392b' },
@@ -728,22 +747,15 @@ function renderStroopTest(qIdx) {
         btn.addEventListener('click', () => {
             if (state.answered || performance.now() >= questionDeadline) return;
             const isCorrect = opt.name === inkItem.name;
-            const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
-            btn.style.background = isCorrect ? '#e4f3ec' : '#fae8e8';
-            btn.style.borderColor = isCorrect ? '#2e7d5b' : '#c04848';
-
-            completeQuestion(
-                isCorrect,
-                isCorrect
-                    ? `Benar! Warna tintanya ${inkItem.name} (${elapsed} detik).`
-                    : `Salah! Warna tintanya adalah ${inkItem.name} (${elapsed} detik).`
-            );
+            btn.classList.add(isCorrect?'correct':'wrong');
+            completeQuestion(isCorrect);
         });
         optGrid.appendChild(btn);
     });
 
     workspace.appendChild(optGrid);
-    state.questionStartTime = performance.now();
+    workspace.querySelectorAll('.stroop-btn').forEach(b=>b.classList.toggle('answer',b.textContent===inkItem.name));
+    state.questionStartTime=performance.now();
 
     startCountdown(5, () => {
         if (!state.answered) {
@@ -761,24 +773,16 @@ function renderStroopTest(qIdx) {
 function renderVisualPerceptionMaze(qIdx) {
     const ballCount = Math.min(5, 3 + qIdx);
     const repeatPauseSec = 2.0;
-    testTitle.textContent = 'Soal 3 (LP): Persepsi Visual Jarak & Kecepatan Labirin';
-    levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${ballCount} Lintasan • Batas 15 Detik`;
-    testInstruction.textContent = `Amati ${ballCount} bola yang meluncur bersamaan di lintasan labirin (balapan akan berulang tiap jeda 2 detik). Tebak bola nomor berapa yang mencapai FINISH lebih dulu dalam 15 detik!`;
-
-    const ballColors = [
-        { hex: '#c0392b', name: 'Merah' },
-        { hex: '#2471a3', name: 'Biru' },
-        { hex: '#1e8449', name: 'Hijau' },
-        { hex: '#d68910', name: 'Kuning' },
-        { hex: '#7d3c98', name: 'Ungu' }
-    ];
+    testTitle.textContent='Balap labirin';
+    testInstruction.textContent='Siapa yang tiba lebih dulu?';
+    const ballColors=['#fb4758','#277afa','#09aa74','#ffc128','#8854ef'].map((hex,i)=>({hex,name:['Merah','Biru','Hijau','Kuning','Ungu'][i]}));
 
     const wrapper = document.createElement('div');
     wrapper.className = 'canvas-wrapper';
 
     const canvas = document.createElement('canvas');
     canvas.width = 660;
-    canvas.height = 310;
+    canvas.height = 460;
     const ctx = canvas.getContext('2d');
     wrapper.appendChild(canvas);
 
@@ -790,7 +794,7 @@ function renderVisualPerceptionMaze(qIdx) {
 
     for (let i = 0; i < ballCount; i++) {
         const baseY = 25 + i * laneHeight + laneHeight / 2;
-        const amp = Math.min(laneHeight * 0.34, 18);
+        const amp = Math.min(laneHeight * 0.34, 16);
         const pts = [{ x: startX, y: baseY, dist: 0 }];
 
         const segments = 5 + Math.floor(qIdx / 2);
@@ -847,17 +851,15 @@ function renderVisualPerceptionMaze(qIdx) {
     tracks.forEach(t => {
         const btn = document.createElement('button');
         btn.className = 'race-btn';
-        btn.innerHTML = `<span class="ball-dot" style="background:${t.color}"></span> Bola #${t.id} (${t.colorName})`;
+        btn.textContent='#'+t.id;
+        btn.style.setProperty('--racer',t.color);
+        btn.setAttribute('aria-label',btn.textContent+' '+t.colorName);
+        btn.classList.toggle('answer',t===winnerTrack);
         btn.addEventListener('click', () => {
             if (state.answered || performance.now() >= questionDeadline) return;
             const isCorrect = t.id === winnerTrack.id;
-            const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
-            completeQuestion(
-                isCorrect,
-                isCorrect
-                    ? `Tepat! Bola #${winnerTrack.id} (${winnerTrack.colorName}) mencapai garis finish lebih dahulu (${elapsed} detik).`
-                    : `Kurang tepat. Pemenangnya adalah Bola #${winnerTrack.id} (${winnerTrack.colorName}) (${elapsed} detik).`
-            );
+            btn.classList.add(isCorrect?'correct':'wrong');
+            completeQuestion(isCorrect);
         });
         btnGrid.appendChild(btn);
     });
@@ -891,81 +893,64 @@ function renderVisualPerceptionMaze(qIdx) {
 
         tracks.forEach(t => {
             ctx.beginPath();
-            ctx.strokeStyle = '#dce4df';
-            ctx.lineWidth = Math.min(laneHeight * 0.58, 24);
-            ctx.lineCap = 'square';
-            t.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.lineJoin=ctx.lineCap='round';
+            t.pts.forEach(p=>ctx.lineTo(p.x,p.y));
+            ctx.strokeStyle=t.color+'35';
+            ctx.lineWidth=29;
             ctx.stroke();
-
-            ctx.beginPath();
-            ctx.strokeStyle = t.color + '44';
-            ctx.lineWidth = 2;
-            t.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+            ctx.setLineDash([10,10]);
+            ctx.lineWidth=4;
+            ctx.strokeStyle='#fff';
             ctx.stroke();
-
-            ctx.fillStyle = '#1e2923';
-            ctx.font = 'bold 12px sans-serif';
-            ctx.fillText(`#${t.id}`, 12, t.pts[0].y + 4);
+            ctx.setLineDash([]);
         });
-
-        ctx.beginPath();
-        ctx.strokeStyle = '#111';
-        ctx.lineWidth = 3;
-        ctx.moveTo(startX,12);
-        ctx.lineTo(startX,canvas.height-12);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.strokeStyle = '#2e7d5b';
-        ctx.lineWidth = 4;
-        ctx.moveTo(finishX, 12);
-        ctx.lineTo(finishX, canvas.height - 12);
-        ctx.stroke();
-
-        tracks.forEach(t => {
-            if (isWaitingNextRound && !state.answered) {
-                ctx.beginPath();
-                ctx.strokeStyle = t.color;
-                ctx.lineWidth = 2.5;
-                ctx.arc(startX, t.pts[0].y, 8, 0, Math.PI * 2);
-                ctx.stroke();
-                return;
-            }
-
-            const currentDist = Math.min(t.totalLen, cycleTime * t.speedPxPerSec);
-            const pos = getPosAtDist(t, currentDist);
-
-            if (pos.x < occluderX || state.answered) {
-                ctx.beginPath();
-                ctx.fillStyle = t.color;
-                ctx.arc(pos.x, pos.y, 8, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        });
-
-        if (!state.answered) {
-            ctx.fillStyle = 'rgba(71, 88, 79, 0.94)';
-            ctx.fillRect(occluderX, 12, finishX - occluderX - 6, canvas.height - 24);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-
-            if (isWaitingNextRound) {
-                const remainPause = Math.max(0, cycleDurationSec - cycleTime).toFixed(1);
-                ctx.fillText('MENGULANG BALAPAN...', (occluderX + finishX) / 2, canvas.height / 2 - 4);
-                ctx.font = '11px sans-serif';
-                ctx.fillText(`Muncul bersamaan dalam ${remainPause}s`, (occluderX + finishX) / 2, canvas.height / 2 + 14);
-            } else {
-                ctx.fillText('ZONA PREDIKSI LABIRIN', (occluderX + finishX) / 2, canvas.height / 2 - 4);
-                ctx.font = '11px sans-serif';
-                ctx.fillText('(Estimasi jarak & kecepatan)', (occluderX + finishX) / 2, canvas.height / 2 + 14);
-            }
-            ctx.textAlign = 'left';
+        for(let i=0;i<55;i++){
+            ctx.fillStyle=i%2?'#1b2540':'white';
+            ctx.fillRect(5,10+i*8,8,8);
+            ctx.fillStyle=i%2?'white':'#1b2540';
+            ctx.fillRect(13,10+i*8,8,8);
         }
-
+        ctx.textAlign='center';
+        tracks.forEach(t=>{
+            if(isWaitingNextRound)return;
+            const d=Math.max(0,cycleTime*t.speedPxPerSec);
+            const p=getPosAtDist(t,d), ahead=getPosAtDist(t,d+4);
+            if(p.x>occluderX+25)return;
+            for(let j=1;j<=3;j++){
+                const puff=getPosAtDist(t,Math.max(0,d-j*15));
+                disc(ctx,puff,10-j*2,t.color+'65');
+            }
+            disc(ctx,p,24,'white');
+            disc(ctx,p,22,t.color);
+            for(const sign of [-1,1]){
+                const eye={x:p.x+sign*8,y:p.y-8};
+                disc(ctx,eye,7,'white');
+                disc(ctx,{x:eye.x+(ahead.x-p.x)*.65,y:eye.y+(ahead.y-p.y)*.65},4,'#151936');
+            }
+            ctx.fillStyle=t.id===4?'#222':'white';
+            ctx.font='900 19px Arial';
+            ctx.fillText('#'+t.id,p.x,p.y+15);
+        });
+        ctx.fillStyle='#bddfff';
+        ctx.fillRect(occluderX,0,235,canvas.height);
+        for(let i=0;i<10;i++)disc(ctx,{x:occluderX,y:i*50},29,'#bddfff');
+        ctx.fillStyle='white';
+        ctx.font='32px Arial';
+        for(let i=0;i<10;i++)ctx.fillText('✦',440+i%5*47,32+i%3*20+Math.floor(i/5)*365);
+        ctx.fillStyle='#164583';
+        ctx.font='900 28px Arial';
+        ctx.fillText('SIAPA',537,221);
+        ctx.fillText('JUARANYA?',537,257);
+        if(isWaitingNextRound){
+            disc(ctx,{x:214,y:230},51,'#172045');
+            ctx.fillStyle='white';
+            ctx.font='900 58px Arial';
+            ctx.fillText(Math.ceil(cycleDurationSec-cycleTime),214,250);
+        }
         activeRaf = requestAnimationFrame(drawRace);
     }
 
-    activeRaf = requestAnimationFrame(drawRace);
+    drawRace(state.questionStartTime);
 
     startCountdown(15, () => {
         if (!state.answered) {
@@ -976,16 +961,19 @@ function renderVisualPerceptionMaze(qIdx) {
 
 /* ==========================================================================
    SOAL 4 (MP): MOTORIK MENGIKUTI ALUR (3 Kelok [45s] + 7 Labirin [30s])
-   ========================================================================== */
+*/
+function disc(ctx,p,r,color){
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,r,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+}
 function renderMotorCoordination(qIdx) {
     const isMaze = qIdx >= 3;
     const timeLimit = isMaze ? 30 : 45;
 
-    testTitle.textContent = isMaze
-        ? 'Soal 4 (MP): Motorik Mengikuti Alur (Jalur Labirin)'
-        : 'Soal 4 (MP): Motorik Mengikuti Alur (Jalur Berkelok)';
-    levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • Batas ${timeLimit} Detik`;
-    testInstruction.textContent = 'Sentuh/klik titik HIJAU (START), lalu geser kursor/jari mengikuti jalur hingga titik BIRU (FINISH) tanpa keluar jalur!';
+    testTitle.textContent=isMaze?'Susuri labirin':'Ikuti alur';
+    testInstruction.textContent='TAHAN & TARIK menuju ★';
 
     const wrapper = document.createElement('div');
     wrapper.className = 'canvas-wrapper';
@@ -1049,18 +1037,23 @@ function renderMotorCoordination(qIdx) {
     let isDragging = false;
     let trail = [];
 
-    function renderTrack(trailColor = '#2d6a5b') {
+    const marks=[];
+    function renderTrack(trailColor='#2382ff'){
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        ctx.fillStyle = '#e5ebe7';
+        ctx.fillStyle='#dceaff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.beginPath();
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = pathWidth;
-        ctx.lineCap = isMaze ? 'square' : 'round';
-        ctx.lineJoin = isMaze ? 'miter' : 'round';
+        ctx.lineCap=ctx.lineJoin='round';
         pathPoints.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+        ctx.strokeStyle='#b5cef4';
+        ctx.lineWidth=pathWidth+5;
+        ctx.stroke();
+        ctx.strokeStyle='white';
+        ctx.lineWidth=pathWidth;
         ctx.stroke();
 
         ctx.beginPath();
@@ -1074,30 +1067,31 @@ function renderMotorCoordination(qIdx) {
         if (trail.length > 1) {
             ctx.beginPath();
             ctx.strokeStyle = trailColor;
-            ctx.lineWidth = 4;
+            ctx.lineWidth=9;
             trail.forEach((pt, i) => (i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
             ctx.stroke();
         }
 
-        ctx.beginPath();
-        ctx.fillStyle = '#2e7d5b';
-        ctx.arc(startPt.x, startPt.y, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 8px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('START', startPt.x, startPt.y + 3);
-
-        ctx.beginPath();
-        ctx.fillStyle = '#3b7a9e';
-        ctx.arc(endPt.x, endPt.y, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('END', endPt.x, endPt.y + 3);
-        ctx.textAlign = 'left';
+        marks.forEach(p=>{disc(ctx,p,9,'#ff4159');disc(ctx,p,4,'white')});
+        const head=trail.at(-1);
+        disc(ctx,startPt,28,'#00b878');
+        const near=head && Math.hypot(head.x-endPt.x,head.y-endPt.y)<70;
+        disc(ctx,endPt,near?34:26,'#2177ff');
+        ctx.textAlign='center';
+        ctx.fillStyle='white';
+        ctx.font='900 32px Arial';
+        ctx.fillText('➜',startPt.x,startPt.y+10);
+        ctx.font=near?'44px Arial':'32px Arial';
+        ctx.fillText('★',endPt.x,endPt.y+(near?15:11));
+        if(head){disc(ctx,head,14,'white');disc(ctx,head,10,trailColor)}
     }
 
     renderTrack();
+    const beacon=document.createElement('i');
+    beacon.className='beacon';
+    beacon.style.left=startPt.x/660*100+'%';
+    beacon.style.top=startPt.y/320*100+'%';
+    wrapper.append(beacon);
     state.questionStartTime = performance.now();
 
     function getCoords(e) {
@@ -1123,10 +1117,12 @@ function renderMotorCoordination(qIdx) {
         if (state.answered || !e.isPrimary || isDragging) return;
         if(performance.now() >= questionDeadline) return;
         const pos = getCoords(e);
-        if (Math.hypot(pos.x - startPt.x, pos.y - startPt.y) <= 22) {
+        if (Math.hypot(pos.x - startPt.x, pos.y - startPt.y) <= Math.max(22,20*canvas.width/canvas.clientWidth)) {
             canvas.setPointerCapture(e.pointerId);
             isDragging = true;
-            trail = [pos];
+            trail=[startPt];
+            beacon.remove();
+            renderTrack();
             state.questionStartTime = performance.now();
         }
     }
@@ -1140,6 +1136,8 @@ function renderMotorCoordination(qIdx) {
             const point = {x:prev.x+(pos.x-prev.x)*i/steps,y:prev.y+(pos.y-prev.y)*i/steps};
             const off = !isInsidePath(point) && Math.hypot(point.x-endPt.x,point.y-endPt.y)>18;
             if(off && !outside){
+                marks.push(point);
+                canvas.animate([{translate:'0'},{translate:'-4px'},{translate:'4px'},{translate:'0'}],180);
                 state.exits++;
                 state.scores[3].outOfBounds++;
             }
@@ -1149,13 +1147,13 @@ function renderMotorCoordination(qIdx) {
 
         if (Math.hypot(pos.x - endPt.x, pos.y - endPt.y) <= 18) {
             isDragging = false;
-            renderTrack('#2e7d5b');
+            renderTrack(marks.length?'#ff4159':'#2382ff');
             const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
             completeQuestion(true, `Berhasil menyelesaikan lintasan dalam ${elapsed} detik!`);
             return;
         }
 
-        renderTrack(outside ? '#c04848' : '#2d6a5b');
+        renderTrack(outside?'#ff4159':'#2382ff');
     }
 
     function onEnd(e) {
@@ -1183,11 +1181,15 @@ function renderMotorCoordination(qIdx) {
 /* ==========================================================================
    SOAL 5: STRESS METER (5 LEVEL)
    ========================================================================== */
+function moodFace(level){
+    if(level!==1 && level!==5)return face(level);
+    const eyes=[28,72].map(x=>'<path transform="translate('+x+' 21)" d="'+(level===1?'M-13 0 Q0 17 13 0':'M0 0c-7 -8 -12 8 0 9c19 1 16 -24 -1 -24c-14 0 -21 15 -13 27')+'"/>').join('');
+    return '<svg viewBox="0 0 100 65" fill="none" stroke="#151533" stroke-width="5" stroke-linecap="round">'+eyes+'<path d="M34 47 Q50 '+(level===1?66:30)+' 66 47"/></svg>';
+}
 function renderStressMeter() {
-    testTitle.textContent = 'Soal 5: Pengujian Stress Meter';
-    levelBadge.textContent = 'Tahap Akhir • Skala 5 Level';
+    testTitle.textContent='Stress Meter';
     countdownPill.classList.add('hidden');
-    testInstruction.textContent = 'Pilih salah satu tingkat kondisi mental yang paling menggambarkan perasaan Anda saat ini.';
+    testInstruction.textContent='Pilih satu tingkat perasaan';
 
     const qText = document.createElement('div');
     qText.className = 'stress-question';
@@ -1208,18 +1210,18 @@ function renderStressMeter() {
     levels.forEach(item => {
         const card = document.createElement('button');
         card.className = 'stress-card';
-        card.innerHTML = `
-            <span class="stress-emoji">${face(item.level)}</span>
-            <span class="stress-level-num">${item.label}</span>
-            <span class="stress-desc">${item.desc}</span>
-        `;
+        card.style.setProperty('--mood',['#50dca5','#68baff','#ffd349','#ff984d','#ff706e'][item.level-1]);
+        card.setAttribute('aria-pressed','false');
+        card.innerHTML='<span class="stress-emoji">'+moodFace(item.level)+'</span><strong>'+item.label+'</strong><span>'+item.desc+'</span>';
         card.addEventListener('click', () => {
-            if(state.answered) return;
+            for(const c of scaleGrid.children)c.setAttribute('aria-pressed',String(c===card));
+            document.body.style.setProperty('--tint',card.style.getPropertyValue('--mood'));
             scaleGrid.querySelectorAll('.stress-card').forEach(c => c.classList.remove('selected'));
             card.classList.add('selected');
             state.stressLevel = item.level;
             state.stressLabel = `${item.label} (${item.desc})`;
-            completeQuestion(true, `Pilihan tercatat: ${state.stressLabel}`, true);
+            state.answered=true;
+            nextBtn.disabled=false;
         });
         scaleGrid.appendChild(card);
     });
@@ -1740,3 +1742,6 @@ function showChart(scores){
     });
     chart.lastChild.click();
 }
+
+
+

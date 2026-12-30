@@ -1,22 +1,26 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Uji Kognitif Ergonomi managemen rekayasa</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uji Kognitif &amp; Motorik | Ergonomi</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <meta name="theme-color" content="#ffffff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><i></i><b>ERGONOMI</b></div>
+<svg id="waves" viewBox="0 0 700 100" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#9BD6FF" d="M0 23 Q80 94 209 60 T460 56 T700 14 V100 H0Z"/>
+<path fill="#5AB8FF" d="M0 54 C121 5 230 122 370 73 S590 95 700 46 V100 H0Z"/>
+<g fill="#9BD6FF"><circle cx="39" cy="16" r="7"/><circle cx="82" cy="32" r="4"/><circle cx="648" cy="15" r="6"/></g></svg>
     <div class="app-container">
         <!-- Header & Indikator Progres -->
         <header class="app-header">
-            <div class="header-top">
-                <div class="brand">
-                    <span class="brand-dot"></span>
-                    <h1>Lab Ergonomi — Uji Kognitif</h1>
-                </div>
-                <span id="participant-badge" class="badge hidden"></span>
-            </div>
+            <div id="dots"></div>
+            <span id="participant-badge" class="badge hidden"></span>
             <div id="progress-wrapper" class="progress-wrapper hidden">
                 <div class="progress-info">
                     <span id="stage-label">Tahap 1 dari 5</span>
@@ -30,18 +34,20 @@
 
         <!-- STEP 1: Login Identitas & Kondisi Peserta -->
         <section id="login-screen" class="card">
-            <h2>Data Identitas & Kondisi Peserta</h2>
-            <p class="subtitle">Lengkapi data diri dan kondisi harian Anda sebelum memulai sesi pengujian kognitif.</p>
+            <small>PRAKTIKUM ERGONOMI</small>
+<h1>Uji Kognitif &amp; Motorik</h1>
+<p class="subtitle">Lengkapi identitas dan kondisi harian Anda.</p>
+<div class="art intro"></div>
             
             <form id="login-form" class="form-grid">
                 <div class="form-group full-width">
                     <label for="nama">Nama Lengkap</label>
-                    <input type="text" id="nama" placeholder="Masukkan nama lengkap" required autocomplete="off">
+                    <input type="text" id="nama" maxlength="60" pattern=".*\S.*" placeholder="Masukkan nama lengkap" required autocomplete="off">
                 </div>
 
                 <div class="form-group">
                     <label for="nim">NIM</label>
-                    <input type="text" id="nim" placeholder="Contoh: 2012410004" required autocomplete="off">
+                    <input type="text" id="nim" maxlength="30" pattern=".*\S.*" placeholder="2012410004" required autocomplete="off">
                 </div>
 
                 <div class="form-group">
@@ -65,13 +71,13 @@
 
                 <div class="form-group full-width">
                     <label for="belanja-makan">Rata-rata Belanja Makan Harian (Rp)</label>
-                    <input type="number" id="belanja-makan" min="0" step="1000" placeholder="Contoh: 25000" required>
+                    <input type="number" id="belanja-makan" min="0" step="1" placeholder="Contoh: 25000" required>
                 </div>
 
                 <div class="form-group full-width">
-                    <button type="submit" class="btn btn-primary btn-block">Lanjut ke Penjelasan Tes &rarr;</button>
+                    <button type="submit" class="btn btn-primary btn-block">Lanjut &rarr;</button>
                 </div>
-            </form>
+            </form><p class="notice">Identitas, kondisi harian, dan hasil tes akan dikirim ke Supabase saat sesi selesai.</p>
         </section>
 
         <!-- LAYAR TRANSISI: BREAK 30 DETIK & PENJELASAN MODUL -->
@@ -88,7 +94,7 @@
             <p id="briefing-subtitle" class="subtitle-small">Simak panduan pengerjaan sebelum melanjutkan.</p>
 
             <!-- Kanvas Animasi Penjelasan -->
-            <div id="motion-box" class="motion-box">
+            <div class="art" id="scene"></div><div id="motion-box" class="motion-box">
                 <canvas id="motion-canvas" width="660" height="220"></canvas>
                 <div class="motion-progress-track">
                     <div id="motion-progress-fill" class="motion-progress-fill"></div>
@@ -133,7 +139,7 @@
                     <p id="report-date" class="report-meta"></p>
                 </div>
 
-                <div id="result-identity" class="identity-grid"></div>
+                <div id="chart"></div><output id="detail"></output><div id="result-identity" class="identity-grid"></div>
 
                 <!-- Tabel Format Rekapitulasi Praktikum (HA, HB, LP, MP, Total Skor) -->
                 <h3 class="section-subtitle">Rekapitulasi Skor Kognitif & Motorik (HA, HB, LP, MP)</h3>
@@ -199,8 +205,8 @@
     </div>
 
     <!-- SDK Supabase & Library jsPDF -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="supabase.js"></script>
+    <script src="jspdf.umd.min.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

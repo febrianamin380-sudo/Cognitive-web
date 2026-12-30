@@ -147,8 +147,11 @@ function clearAllTimers() {
 }
 
 // Helper: Countdown Timer Visual Soal
+let questionDeadline;
 function startCountdown(seconds, onExpire) {
     countdownPill.classList.remove('hidden', 'urgent');
+    const deadline = performance.now() + seconds * 1000;
+    questionDeadline = deadline;
     let remaining = seconds;
     countdownText.textContent = `${remaining.toFixed(1)}s`;
 
@@ -157,7 +160,7 @@ function startCountdown(seconds, onExpire) {
             clearInterval(intervalId);
             return;
         }
-        remaining = Math.max(0, remaining - 0.1);
+        remaining = Math.max(0, (deadline - performance.now()) / 1000);
         countdownText.textContent = `${remaining.toFixed(1)}s`;
         if (remaining <= 3) countdownPill.classList.add('urgent');
 
@@ -428,30 +431,35 @@ function showStageBriefing(stageIdx) {
     briefingContent.innerHTML = info.html;
 
     stageLabel.textContent = `Tahap ${stageIdx + 1} dari 5`;
-    runMotionGraphic(stageIdx);
+    showScene(stageIdx, info.hasBreak);
+    window.scrollTo(0,0);
+    startModuleBtn.disabled = info.hasBreak;
 
     if (info.hasBreak) {
         breakTimerPill.classList.remove('hidden');
         motionProgressFill.parentElement.classList.remove('hidden');
         questionCounter.textContent = 'Istirahat 30 Detik';
 
-        let breakLeft = 30;
-        breakCountdownEl.textContent = `${breakLeft}s`;
-        motionProgressFill.style.width = '100%';
-        startModuleBtn.textContent = `Lanjut Sekarang (Otomatis dalam ${breakLeft}d) →`;
-
-        const breakInterval = setInterval(() => {
-            breakLeft--;
-            const safeLeft = Math.max(0, breakLeft);
-            breakCountdownEl.textContent = `${safeLeft}s`;
-            motionProgressFill.style.width = `${(safeLeft / 30) * 100}%`;
-            startModuleBtn.textContent = `Lanjut Sekarang (Otomatis dalam ${safeLeft}d) →`;
-
-            if (breakLeft <= 0) {
+        const end = Date.now() + 30000;
+        function tick() {
+            const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+            breakCountdownEl.textContent = left + 's';
+            motionProgressFill.style.width = left / 30 * 100 + '%';
+            startModuleBtn.textContent = 'Istirahat · ' + left + ' detik';
+            if (!left) {
                 clearInterval(breakInterval);
-                proceedFromBriefing();
+                breakTimerPill.classList.add('hidden');
+                motionProgressFill.parentElement.classList.add('hidden');
+                briefingBadge.textContent = questionCounter.textContent = 'Penjelasan modul';
+                briefingTitle.textContent = ['','Stroop Test','Persepsi Visual','Koordinasi Mata & Tangan','Stress Meter'][stageIdx];
+                briefingSubtitle.textContent = 'Baca petunjuk dan mulai saat Anda siap.';
+                showScene(stageIdx,false);
+                startModuleBtn.disabled = false;
+                startModuleBtn.textContent = 'Mulai →';
             }
-        }, 1000);
+        }
+        const breakInterval = setInterval(tick, 200);
+        tick();
         activeTimers.push(breakInterval);
     } else {
         breakTimerPill.classList.add('hidden');
@@ -515,7 +523,7 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, 
     clearAllTimers();
 
     if (!skipScoreRecording && state.currentStage < 4) {
-        const elapsed = parseFloat(((performance.now() - state.questionStartTime) / 1000).toFixed(2));
+        const elapsed = parseFloat(((Math.min(performance.now(),questionDeadline) - state.questionStartTime) / 1000).toFixed(2));
         const mod = state.scores[state.currentStage];
         mod.times.push(elapsed);
 
@@ -535,17 +543,14 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, 
             soal: state.currentQuestion + 1,
             waktu: elapsed,
             skor: isCorrect ? 1 : 0,
-            status: statusText
+            status: statusText,
+            ...(state.currentStage === 3 ? {keluar_jalur: state.exits, tidak_selesai: Number(!isCorrect)} : {})
         });
 
         if (isCorrect) {
             mod.correct++;
         } else if (state.currentStage === 3) {
-            if (motorFailReason === 'out_of_bounds') {
-                mod.outOfBounds++;
-            } else {
-                mod.incomplete++;
-            }
+            mod.incomplete++;
         }
     }
 
@@ -564,6 +569,7 @@ function completeQuestion(isCorrect, customMessage, skipScoreRecording = false, 
 }
 
 function loadQuestion() {
+    window.scrollTo(0,0);
     clearAllTimers();
     updateProgress();
     lockNext();
@@ -604,6 +610,15 @@ const MEMORY_SYMBOL_BANK = [
     { icon: '☕', label: 'Kopi' }, { icon: '🍵', label: 'Teh' }, { icon: '🧩', label: 'Puzzle' }
 ];
 
+const seenLayouts = new Set();
+const stroopDeck = [];
+function shuffle(list) {
+    for(let i=list.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [list[i], list[j]]=[list[j], list[i]];
+    }
+    return list;
+}
 const MEMORY_CARD_PROGRESSION = [3, 4, 6, 8, 8, 8, 8, 8, 8, 8];
 
 function renderMemoryTest(qIdx) {
@@ -612,8 +627,11 @@ function renderMemoryTest(qIdx) {
     levelBadge.textContent = `Soal ${qIdx + 1} dari 10 • ${cardCount} Gambar • 5d Hafal / 5d Jawab`;
     testInstruction.textContent = `Amati posisi ke-${cardCount} gambar berikut selama 5 detik. Setelah tertutup, Anda punya waktu 5 detik untuk menebak posisi gambar target!`;
 
-    const shuffled = [...MEMORY_SYMBOL_BANK].sort(() => Math.random() - 0.5);
-    const items = shuffled.slice(0, cardCount);
+    let items;
+    do {
+        items = shuffle([...MEMORY_SYMBOL_BANK]).slice(0,cardCount);
+    } while(seenLayouts.has(JSON.stringify(items)));
+    seenLayouts.add(JSON.stringify(items));
     const targetIdx = Math.floor(Math.random() * cardCount);
     const targetObj = items[targetIdx];
 
@@ -684,11 +702,12 @@ function renderStroopTest(qIdx) {
         { name: 'UNGU', hex: '#7d3c98' }
     ];
 
-    const wordItem = palette[Math.floor(Math.random() * palette.length)];
-    let inkItem;
-    do {
-        inkItem = palette[Math.floor(Math.random() * palette.length)];
-    } while (inkItem.name === wordItem.name);
+    if(!stroopDeck.length){
+        for(const word of palette) for(const ink of palette)
+            if(word !== ink) stroopDeck.push([word,ink]);
+        shuffle(stroopDeck);
+    }
+    const [wordItem, inkItem] = stroopDeck.pop();
 
     const wordEl = document.createElement('div');
     wordEl.className = 'stroop-word';
@@ -707,7 +726,7 @@ function renderStroopTest(qIdx) {
         btn.className = 'stroop-btn';
         btn.textContent = opt.name;
         btn.addEventListener('click', () => {
-            if (state.answered) return;
+            if (state.answered || performance.now() >= questionDeadline) return;
             const isCorrect = opt.name === inkItem.name;
             const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
             btn.style.background = isCorrect ? '#e4f3ec' : '#fae8e8';
@@ -830,7 +849,7 @@ function renderVisualPerceptionMaze(qIdx) {
         btn.className = 'race-btn';
         btn.innerHTML = `<span class="ball-dot" style="background:${t.color}"></span> Bola #${t.id} (${t.colorName})`;
         btn.addEventListener('click', () => {
-            if (state.answered) return;
+            if (state.answered || performance.now() >= questionDeadline) return;
             const isCorrect = t.id === winnerTrack.id;
             const elapsed = ((performance.now() - state.questionStartTime) / 1000).toFixed(2);
             completeQuestion(
@@ -889,6 +908,12 @@ function renderVisualPerceptionMaze(qIdx) {
             ctx.fillText(`#${t.id}`, 12, t.pts[0].y + 4);
         });
 
+        ctx.beginPath();
+        ctx.strokeStyle = '#111';
+        ctx.lineWidth = 3;
+        ctx.moveTo(startX,12);
+        ctx.lineTo(startX,canvas.height-12);
+        ctx.stroke();
         ctx.beginPath();
         ctx.strokeStyle = '#2e7d5b';
         ctx.lineWidth = 4;
@@ -971,6 +996,8 @@ function renderMotorCoordination(qIdx) {
     wrapper.appendChild(canvas);
     workspace.appendChild(wrapper);
 
+    state.exits = 0;
+    let outside = false;
     let pathPoints = [];
     let pathWidth = 34;
 
@@ -1093,9 +1120,11 @@ function renderMotorCoordination(qIdx) {
     }
 
     function onStart(e) {
-        if (state.answered) return;
+        if (state.answered || !e.isPrimary || isDragging) return;
+        if(performance.now() >= questionDeadline) return;
         const pos = getCoords(e);
         if (Math.hypot(pos.x - startPt.x, pos.y - startPt.y) <= 22) {
+            canvas.setPointerCapture(e.pointerId);
             isDragging = true;
             trail = [pos];
             state.questionStartTime = performance.now();
@@ -1103,9 +1132,19 @@ function renderMotorCoordination(qIdx) {
     }
 
     function onMove(e) {
-        if (!isDragging || state.answered) return;
-        e.preventDefault();
+        if (performance.now() >= questionDeadline || !e.isPrimary || !isDragging || state.answered) return;
         const pos = getCoords(e);
+        const prev = trail.at(-1);
+        const steps = Math.ceil(Math.hypot(pos.x-prev.x,pos.y-prev.y)/4);
+        for(let i=1;i<=steps;i++){
+            const point = {x:prev.x+(pos.x-prev.x)*i/steps,y:prev.y+(pos.y-prev.y)*i/steps};
+            const off = !isInsidePath(point) && Math.hypot(point.x-endPt.x,point.y-endPt.y)>18;
+            if(off && !outside){
+                state.exits++;
+                state.scores[3].outOfBounds++;
+            }
+            outside = off;
+        }
         trail.push(pos);
 
         if (Math.hypot(pos.x - endPt.x, pos.y - endPt.y) <= 18) {
@@ -1116,29 +1155,22 @@ function renderMotorCoordination(qIdx) {
             return;
         }
 
-        if (!isInsidePath(pos)) {
-            isDragging = false;
-            renderTrack('#c04848');
-            completeQuestion(false, 'Keluar jalur! Kursor/jari menyentuh batas luar lintasan.', false, 'out_of_bounds');
-            return;
-        }
-
-        renderTrack('#2d6a5b');
+        renderTrack(outside ? '#c04848' : '#2d6a5b');
     }
 
-    function onEnd() {
+    function onEnd(e) {
+        if(!e.isPrimary) return;
         if (!isDragging || state.answered) return;
         isDragging = false;
         renderTrack('#c04848');
         completeQuestion(false, 'Lintasan tidak selesai! Kursor/jari terlepas sebelum titik END.', false, 'incomplete');
     }
 
-    canvas.addEventListener('mousedown', onStart);
-    canvas.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onEnd);
-    canvas.addEventListener('touchstart', onStart, { passive: false });
-    canvas.addEventListener('touchmove', onMove, { passive: false });
-    canvas.addEventListener('touchend', onEnd);
+    canvas.style.touchAction='none';
+    canvas.addEventListener('pointerdown',onStart);
+    canvas.addEventListener('pointermove',onMove);
+    canvas.addEventListener('pointerup',onEnd);
+    canvas.addEventListener('pointercancel',onEnd);
 
     startCountdown(timeLimit, () => {
         if (!state.answered) {
@@ -1174,14 +1206,15 @@ function renderStressMeter() {
     scaleGrid.className = 'stress-scale';
 
     levels.forEach(item => {
-        const card = document.createElement('div');
+        const card = document.createElement('button');
         card.className = 'stress-card';
         card.innerHTML = `
-            <span class="stress-emoji">${item.emoji}</span>
+            <span class="stress-emoji">${face(item.level)}</span>
             <span class="stress-level-num">${item.label}</span>
             <span class="stress-desc">${item.desc}</span>
         `;
         card.addEventListener('click', () => {
+            if(state.answered) return;
             scaleGrid.querySelectorAll('.stress-card').forEach(c => c.classList.remove('selected'));
             card.classList.add('selected');
             state.stressLevel = item.level;
@@ -1209,14 +1242,16 @@ async function finishAllTests() {
     document.getElementById('report-date').textContent = `Waktu Pengujian: ${nowStr}`;
 
     document.getElementById('result-identity').innerHTML = `
-        <div><strong>Nama Lengkap:</strong> ${p.nama}</div>
-        <div><strong>NIM:</strong> ${p.nim}</div>
+        <div><strong>Nama Lengkap:</strong> <span id="result-name"></span></div>
+        <div><strong>NIM:</strong> <span id="result-nim"></span></div>
         <div><strong>Usia / Gender:</strong> ${p.usia} Tahun / ${p.gender}</div>
         <div><strong>Waktu Tidur Semalam:</strong> ${p.waktuTidur} Jam</div>
         <div><strong>Belanja Makan Harian:</strong> Rp ${p.belanjaMakan.toLocaleString('id-ID')}</div>
         <div><strong>Stress Meter:</strong> ${state.stressLabel}</div>
     `;
 
+    document.querySelector('#result-name').textContent = p.nama;
+    document.querySelector('#result-nim').textContent = p.nim;
     const totalTimes = state.scores.map(item =>
         parseFloat(item.times.reduce((a, b) => a + b, 0).toFixed(2))
     );
@@ -1231,6 +1266,7 @@ async function finishAllTests() {
     const scoreHB = state.scores[1].correct;
     const scoreLP = state.scores[2].correct;
     const totalKognitif = scoreHA + scoreHB + scoreLP;
+    showChart([scoreHA,scoreHB,scoreLP,totalKognitif]);
 
     const mpOutOfBounds = state.scores[3].outOfBounds;
     const mpIncomplete = state.scores[3].incomplete;
@@ -1350,7 +1386,7 @@ async function uploadToSupabase() {
 
     if (error) {
         dbBox.style.color = '#8f2d2d';
-        dbBox.innerHTML = `❌ Gagal menyimpan ke database (${error.message}) <br><button type="button" class="btn btn-outline" style="margin-top:8px;padding:6px 12px;font-size:0.85rem;" onclick="uploadToSupabase()">Coba Kirim Ulang</button>`;
+        dbBox.innerHTML = `❌ Gagal menyimpan ke database · Periksa koneksi dan konfigurasi tabel. Jangan tutup halaman sebelum mengirim ulang. <br><button type="button" class="btn btn-outline" style="margin-top:8px;padding:6px 12px;font-size:0.85rem;" onclick="uploadToSupabase()">Coba Kirim Ulang</button>`;
     } else {
         dbBox.style.color = '#1e563e';
         dbBox.textContent = '✅ Seluruh skor & raw data percobaan (Soal 1–10) berhasil tersimpan.';
@@ -1654,3 +1690,53 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
 document.getElementById('restart-btn').addEventListener('click', () => {
     location.reload();
 });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+
+const colors=['#3B9BFF','#FF5E4D','#FFC83D','#8C6BFF','#fd8741'];
+function face(level=1, look=0){
+    const mouths=['M33 41 Q50 68 67 41 Z','M35 44 Q50 58 65 44','M36 48 H64','M36 52 Q50 37 64 52','M32 54 Q50 24 68 54 Z'];
+    return `<svg viewBox="0 0 100 65" aria-hidden="true">
+    <g class="eyes">${[30,70].map(x=>`<circle cx="${x}" cy="21" r="20" fill="white"/><circle cx="${x+look}" cy="23" r="12"/><circle cx="${x+look-4}" cy="18" r="3" fill="white"/>`).join('')}</g>
+    <path d="${mouths[level-1]}" fill="${level===1||level===5?'black':'none'}" stroke="black" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function mascot(c,look=0){
+    return `<div class="buddy" style="background:${colors[c]}">${face(1,look)}</div>`;
+}
+const intro = `<svg viewBox="0 0 340 125" aria-hidden="true">
+<path fill="#3b9bff" d="M14 84Q7 84 11 74L42 18Q48 8 54 18L83 74Q89 84 78 84Z"/>
+<path fill="#ffc83d" stroke="#ffc83d" stroke-width="8" stroke-linejoin="round" d="M273 9l10 20 23 3-17 16 4 22-20-11-21 11 4-23-16-15 23-3Z"/>
+<path fill="#ff5e4d" d="M230 88C204 61 177 96 230 121C284 96 257 61 230 88"/>
+<g fill="#8c6bff"><circle cx="87" cy="99" r="17"/><circle cx="108" cy="91" r="24"/><circle cx="130" cy="98" r="18"/><rect x="87" y="95" width="43" height="21"/></g>
+<g fill="#3b9bff" transform="translate(310 96)"><circle r="18"/>${Array.from({length:8},(_,i)=>`<rect x="-5" y="-24" width="10" height="13" rx="3" transform="rotate(${45*i})"/>`).join('')}</g>
+${[[47,59],[273,44],[230,97],[109,95],[310,97],[161,38]].map(([x,y],i)=>{const w=i===5?112:31;return `<g transform="translate(${x-w/2} ${y-w*.32})"><svg width="${w}" height="${w*.65}" viewBox="0 0 100 65">${face(2,i%2?4:-4)}</svg></g>`}).join('')}
+</svg>`;
+document.querySelector('.intro').innerHTML=intro;
+function dots(index){
+    document.querySelector('#dots').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===index?'active':'')+'"></i>').join('');
+}
+dots(0);
+function showScene(i,rest){
+    dots(i+1);
+    const scene=document.querySelector('#scene');
+    scene.className='art '+(rest?'party':i===0?'intro':'duel');
+    scene.innerHTML=rest?mascot(0)+mascot(1)+mascot(2):i===0?intro:
+        mascot(4,6)+'<strong>✦<br>⚔</strong>'+mascot(2,-6);
+    motionCanvas.hidden=rest;
+    if(!rest) runMotionGraphic(i);
+}
+function showChart(scores){
+    dots(6);
+    window.scrollTo(0,0);
+    const chart=document.querySelector('#chart');
+    const labels=['HA','HB','LP','Total'];
+    scores.forEach((score,i)=>{
+        const max=i===3?30:10;
+        const button=document.createElement('button');
+        button.innerHTML=`<b>${score}/${max}</b>${mascot(i)}${labels[i]}`;
+        button.style.setProperty('--height',48+score/max*85+'px');
+        button.onclick=()=>document.querySelector('#detail').textContent=
+            (i===3?'Total kognitif':state.scores[i].name)+' · '+score+' dari '+max;
+        chart.append(button);
+    });
+    chart.lastChild.click();
+}

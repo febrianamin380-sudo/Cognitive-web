@@ -691,3 +691,70 @@ h2 {
     .memory-grid { grid-template-columns: repeat(2, 1fr); }
     .memory-card .icon-main { font-size: 1.7rem; }
 }
+:root{--bg-page:white;--bg-card:white;--bg-subtle:#f4f7fb;--primary:#111;--primary-hover:#262626;--border:#dfe4ed;--text-main:#111;--text-muted:#637084}
+body{display:block;padding:22px 18px max(100px,12vh);background:white}
+.app-container{max-width:740px}
+.app-header,.card{border:0;box-shadow:none;padding:0;text-align:center;background:none}
+.app-header{margin-bottom:18px}
+#dots{display:flex;justify-content:center;gap:8px;margin-bottom:10px}
+#dots i{background:#e2e5eb;width:8px;height:8px;border-radius:50%}
+#dots .active,.btn-primary,.btn-success,.progress-fill{background:#111}
+h1,h2{text-transform:uppercase;font-weight:900;letter-spacing:-.045em;line-height:1.08;color:#111;font-size:clamp(23px,5vw,32px)}
+h1{font-size:clamp(27px,6vw,40px);margin:6px auto}
+small{font-weight:800;color:#286dc2;letter-spacing:.17em;font-size:11px}
+.subtitle,.subtitle-small,.notice{font-size:14px;color:var(--text-muted);margin:8px auto}
+.notice{font-size:12px;max-width:420px;margin-top:14px}
+.form-grid,.briefing-body,.identity-grid{text-align:left}
+#login-screen{max-width:590px;margin:auto}
+.form-grid{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.full-width{grid-column:1/-1}
+.form-group label{font-size:13px;color:#303542;margin-bottom:5px}
+.form-group input,.form-group select{width:100%;min-width:0;border-radius:15px;background:#f5f7fa;font-size:16px;border:1px solid #e9edf4;padding:13px}
+.btn,.race-btn,.stroop-btn{min-height:48px;border-radius:36px}
+.btn{padding:15px 20px;font-weight:750;font-size:16px}
+.btn-primary{margin-top:5px}
+#splash{position:fixed;inset:0;z-index:10;background:#1a1a1a;color:white;display:grid;place-content:center;justify-items:center;gap:22px;animation:leave .3s 2.2s both}
+#splash i{display:block;background:white;border-radius:20px;width:63px;height:19px;position:relative;animation:turn .9s .25s both}
+#splash i:after{content:'';position:absolute;right:-29px;width:19px;height:19px;background:white;border-radius:50%;animation:dot .9s .25s both}
+#splash b{font-size:23px;letter-spacing:.09em;animation:enter .5s 1s both}
+@keyframes leave{to{opacity:0;visibility:hidden}}
+@keyframes turn{to{transform:rotate(-45deg)}}
+@keyframes dot{to{transform:translate(-38px,31px)}}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}
+.card:not(.hidden){animation:enter .42s cubic-bezier(.2,.8,.3,1.2)}
+#waves{position:fixed;bottom:0;left:0;width:100%;height:10vh;pointer-events:none;z-index:-1}
+#waves g,.party .buddy{animation:bounce 1.6s ease-in-out alternate infinite}
+@keyframes bounce{to{transform:translateY(10px)}}
+.art{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px auto}
+.intro svg{width:100%;max-width:340px}
+.intro>svg{height:125px}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,46%,51%,100%{transform:scaleY(1)}49%{transform:scaleY(.06)}}
+.buddy{position:relative;border-radius:48px 48px 18px 18px;width:min(21vw,83px);height:85px;display:flex;justify-content:center;align-items:center}
+.buddy svg{width:82%}
+.party{padding:30px 0}
+.party .buddy:nth-child(2){animation-delay:-1s;height:106px}
+.party .buddy:last-child:before{content:'';position:absolute;top:-37px;width:45px;height:45px;background:repeating-linear-gradient(35deg,#8c6bff 0 8px,#ffafa5 8px 16px);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.duel strong{font-size:34px;color:#ffac15;line-height:1.1}
+#motion-canvas[hidden]{display:none}
+#chart{display:flex;justify-content:center;align-items:flex-end;gap:10px}
+#chart button{background:none;border:0;font-size:14px;font-weight:bold;cursor:pointer}
+#chart .buddy{height:var(--height);width:min(18vw,80px);margin:8px auto;align-items:flex-start;padding-top:9px;animation:grow .8s;transform-origin:bottom}
+@keyframes grow{from{transform:scaleY(.2)}}
+#chart button:hover{transform:translateY(-4px)}
+output{display:block;margin:12px auto 20px}
+.stress-emoji{display:inline-grid;place-items:center;min-width:52px;height:52px;border-radius:50%;background:#ffc83d}
+.stress-emoji svg{width:48px}
+.stress-card:nth-child(1) span:first-child{background:#3b9bff}
+.stress-card:nth-child(5) span:first-child{background:#ff5e4d}
+@media(max-width:600px){
+.form-group:nth-child(4),.form-group:nth-child(5){grid-column:1/-1}
+.memory-grid:not(.cols-3){grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.memory-card{padding:2px;min-height:78px;aspect-ratio:auto}
+.memory-card .icon-label{font-size:10px}
+.test-header{flex-wrap:wrap;justify-content:center;gap:5px}
+.test-header h2{font-size:19px}
+.workspace{min-height:180px}
+.canvas-wrapper{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.eyes,.party .buddy,.card:not(.hidden),#waves g,#chart .buddy{animation:none}}

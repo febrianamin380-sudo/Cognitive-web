@@ -31,71 +31,31 @@ const state = {
 
 // Konten Penjelasan Tiap Tahap & Break 30 Detik
 const MODULE_BRIEFINGS = [
-    {
-        badge: 'Tahap 1 dari 5 • Penjelasan Soal 1',
-        title: 'Penjelasan Soal 1 (HA): Interval Tebak Gambar',
-        subtitle: 'Simak cara pengerjaan tes memori visual bertingkat sebelum memulai.',
-        hasBreak: false,
-        html: `
-            <p>Modul <strong>HA (Hafalan Angka / Visual)</strong> mengukur daya ingat jangka pendek Anda secara bertingkat:</p>
-            <ul>
-                <li>Terdapat <strong>10 soal</strong> acak yang berbeda untuk setiap peserta.</li>
-                <li>Jumlah gambar meningkat bertahap: dimulai dari <strong>3 gambar</strong>, bertambah menjadi <strong>4</strong>, lalu <strong>6</strong>, hingga maksimal <strong>8 gambar</strong>.</li>
-                <li>Gambar diperlihatkan selama <strong>5 detik</strong> untuk dihafal, lalu Anda diberi waktu <strong>5 detik</strong> untuk memilih kotak gambar yang benar.</li>
-            </ul>
-        `
-    },
-    {
-        badge: 'Istirahat 30 Detik & Penjelasan Soal 2',
-        title: 'Break 30 Detik & Penjelasan Soal 2 (HB): Stroop Test',
-        subtitle: 'Istirahatkan mata 30 detik sambil menyimak aturan Stroop Color-Word Test.',
-        hasBreak: true,
-        html: `
-            <p>Modul <strong>HB (Hafalan Wujud Benda / Warna)</strong> menguji kecepatan berpikir dan kontrol fokus:</p>
-            <ul>
-                <li>Terdapat <strong>10 soal</strong> acak berbeda tiap peserta dengan batas waktu menjawab <strong>5 detik</strong> per soal.</li>
-                <li>Muncul nama warna (contoh: tulisan <em>"BIRU"</em>) dengan warna tinta berbeda (tinta <em>MERAH</em>).</li>
-                <li><strong>Pilih WARNA TINTA-nya</strong> (Merah), abaikan arti kata tulisannya!</li>
-            </ul>
-        `
-    },
-    {
-        badge: 'Istirahat 30 Detik & Penjelasan Soal 3',
-        title: 'Break 30 Detik & Penjelasan Soal 3 (LP): Persepsi Visual',
-        subtitle: 'Istirahatkan mata 30 detik sambil menyimak aturan balapan bola labirin.',
-        hasBreak: true,
-        html: `
-            <p>Modul <strong>LP (Logika Perintah / Persepsi Visual)</strong> menguji estimasi jarak dan kecepatan:</p>
-            <ul>
-                <li>Terdapat <strong>10 soal</strong> berurutan dengan waktu menjawab <strong>15 detik</strong> per soal.</li>
-                <li>Dimulai dari <strong>3 bola</strong> pada soal ke-1, bertambah +1 tiap soal hingga <strong>maksimal 5 lintasan</strong>.</li>
-                <li>Seluruh bola diluncurkan <strong>bersamaan</strong> dan akan muncul kembali setiap jeda <strong>2 detik</strong> setelah balapan selesai hingga Anda memilih pemenangnya!</li>
-            </ul>
-        `
-    },
-    {
-        badge: 'Istirahat 30 Detik & Penjelasan Soal 4',
-        title: 'Break 30 Detik & Penjelasan Soal 4 (MP): Koordinasi Mata',
-        subtitle: 'Istirahatkan mata 30 detik sambil menyimak aturan penelusuran jalur.',
-        hasBreak: true,
-        html: `
-            <p>Modul <strong>MP (Motorik Mengikuti Alur)</strong> mengukur koordinasi mata-tangan dan ketelitian:</p>
-            <ul>
-                <li>Terdiri dari <strong>3 soal jalur berkelok</strong> (<strong>45 detik</strong>/soal) dan <strong>7 soal jalur labirin</strong> (<strong>30 detik</strong>/soal).</li>
-                <li>Klik/sentuh titik <strong>START (Hijau)</strong> lalu geser menuju <strong>END (Biru)</strong> tanpa keluar jalur.</li>
-                <li>Sistem mencatat <strong>waktu tempuh (detik)</strong>, <strong>jumlah keluar jalur</strong>, dan <strong>lintasan tidak selesai</strong>.</li>
-            </ul>
-        `
-    },
-    {
-        badge: 'Istirahat 30 Detik • Tahap Akhir',
-        title: 'Istirahat 30 Detik Sebelum Pengujian Stress Meter',
-        subtitle: 'Tenangkan pikiran sejenak selama 30 detik sebelum mengisi evaluasi perasaan pasca-tes.',
-        hasBreak: true,
-        html: `
-            <p>Seluruh pengujian kognitif & motorik telah selesai. Setelah jeda 30 detik, pilih salah satu dari <strong>5 level skala Stress Meter</strong> mengenai perasaan Anda setelah mengikuti tes ini.</p>
-        `
-    }
+    {title:'Tebak gambar', steps:[
+        '10 soal dengan 3, 4, 6, hingga 8 gambar.',
+        'Hafalkan posisi gambar selama 5 detik.',
+        'Ketuk posisi gambar target dalam 5 detik.'
+    ]},
+    {title:'Stroop Test', steps:[
+        '10 soal dengan warna tinta dan kata berbeda.',
+        'Jawab setiap soal dalam 5 detik.',
+        'Ketuk warna tinta dan abaikan arti kata.'
+    ]},
+    {title:'Balap labirin', steps:[
+        '10 soal dengan 3 hingga 5 lintasan.',
+        'Tebak pemenang dalam 15 detik.',
+        'Semua melaju bersama, lalu mengulang setelah jeda 2 detik.'
+    ]},
+    {title:'Ikuti alur', steps:[
+        'Tahan titik hijau, lalu tarik ke bintang biru.',
+        '3 jalur berkelok, masing-masing 45 detik.',
+        '7 labirin, masing-masing 30 detik. Tetap di jalur.'
+    ]},
+    {title:'Stress Meter', steps:[
+        'Perhatikan perasaan Anda setelah tes.',
+        'Pilih level 1 (sangat rileks) hingga 5 (sangat stres).',
+        'Periksa pilihan, lalu ketuk “Lihat Hasilku”.'
+    ]}
 ];
 
 // Referensi DOM
@@ -115,7 +75,6 @@ const briefingBadge = document.getElementById('briefing-badge');
 const breakTimerPill = document.getElementById('break-timer-pill');
 const breakCountdownEl = document.getElementById('break-countdown');
 const briefingTitle = document.getElementById('briefing-title');
-const briefingSubtitle = document.getElementById('briefing-subtitle');
 const motionCanvas = document.getElementById('motion-canvas');
 const motionProgressFill = document.getElementById('motion-progress-fill');
 const briefingContent = document.getElementById('briefing-content');
@@ -170,8 +129,8 @@ function startCountdown(seconds, onExpire) {
         }
         remaining = Math.max(0, (deadline - performance.now()) / 1000);
         countdownText.textContent = `${remaining.toFixed(1)}s`;
-        testScreen.style.setProperty('--clock', remaining<2?'#ff485e':remaining<=3?'#ffbd20':'#3288ff');
-        countdownPill.classList.toggle('urgent',remaining<2);
+        testScreen.style.setProperty('--clock', remaining<3?'#ee354f':remaining<=4?'#ffbd20':'#3288ff');
+        countdownPill.classList.toggle('urgent',remaining<3);
 
         if (remaining <= 0) {
             clearInterval(intervalId);
@@ -208,243 +167,220 @@ loginForm.addEventListener('submit', (e) => {
 // ==========================================================================
 // ANIMASI PENJELASAN & BREAK 30 DETIK
 // ==========================================================================
-function runMotionGraphic(stageIdx) {
+// Demo menggunakan koordinat 640 × 400, terpisah dari waktu dan skor tes.
+function runMotionGraphic(stage) {
     const ctx = motionCanvas.getContext('2d');
-    const w = motionCanvas.width;
-    const h = motionCanvas.height;
-    const startTime = performance.now();
-
-    function drawRoundedBox(x, y, bw, bh, r, fill, stroke) {
+    ctx.setTransform(2,0,0,2,0,0);
+    const navy='#162344', blue='#2678ff', green='#079d68';
+    const duration=[6,5,6,5.5,7.5][stage];
+    const start=performance.now();
+    const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+    function box(x,y,w,h,r,color,depth=0){
+        if(depth) box(x,y+depth,w,h,r,'#233c7920');
+        ctx.fillStyle=color;
         ctx.beginPath();
-        ctx.roundRect(x, y, bw, bh, r);
-        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+        ctx.roundRect(x,y,w,h,r);
+        ctx.fill();
     }
-
-    function animate(now) {
-        const t = (now - startTime) / 1000;
-        const loop = t % 6;
-        ctx.clearRect(0, 0, w, h);
-
-        ctx.fillStyle = '#f4f8f6';
-        ctx.fillRect(0, 0, w, h);
-
-        if (stageIdx === 0) {
-            const icons = ['🌿', '🧭', '🔑', '💡', '📷', '🍎'];
-            const startX = 180;
-            const startY = 26;
-            const size = 60;
-            const gap = 12;
-
-            ctx.fillStyle = '#2d6a5b';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-
-            if (loop < 2.5) {
-                ctx.fillText('Fase 1 (5 Detik): Hafalkan posisi gambar (3 → 4 → 6 → 8 gambar)', w / 2, 18);
-            } else if (loop < 4.2) {
-                ctx.fillText('Fase 2 (5 Detik): Gambar tertutup! Cari posisi Kunci (🔑)', w / 2, 18);
-            } else {
-                ctx.fillText('Klik kotak yang benar sebelum waktu 5 detik habis!', w / 2, 18);
-            }
-
-            icons.forEach((ic, idx) => {
-                const col = idx % 3;
-                const row = Math.floor(idx / 3);
-                const bx = startX + col * (size + gap);
-                const by = startY + row * (size + gap);
-
-                let bg = '#ffffff';
-                let border = '#cbd6cf';
-                let label = ic;
-
-                if (loop >= 2.5 && loop < 4.2) {
-                    label = '?';
-                    bg = '#e7eeea';
-                } else if (loop >= 4.2) {
-                    label = idx === 2 ? '🔑' : '?';
-                    bg = idx === 2 ? '#d6efe4' : '#e7eeea';
-                    border = idx === 2 ? '#2e7d5b' : '#cbd6cf';
-                }
-
-                drawRoundedBox(bx, by, size, size, 10, bg, border);
-                ctx.font = '22px sans-serif';
-                ctx.fillStyle = '#1e2923';
-                ctx.fillText(label, bx + size / 2, by + size / 2 + 8);
-            });
-
-        } else if (stageIdx === 1) {
-            ctx.fillStyle = '#2d6a5b';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Batas 5 Detik: Abaikan arti kata "BIRU" — Pilih WARNA TINTA (MERAH)!', w / 2, 22);
-
-            drawRoundedBox(w / 2 - 110, 38, 220, 62, 12, '#ffffff', '#d5dfd9');
-            ctx.font = '900 32px sans-serif';
-            ctx.fillStyle = '#c0392b';
-            ctx.fillText('BIRU', w / 2, 80);
-
-            const opts = ['BIRU', 'MERAH', 'HIJAU'];
-            opts.forEach((opt, i) => {
-                const bx = 135 + i * 135;
-                const by = 124;
-                const isTarget = opt === 'MERAH' && loop > 2.8;
-                drawRoundedBox(bx, by, 120, 42, 9, isTarget ? '#d6efe4' : '#ffffff', isTarget ? '#2e7d5b' : '#cbd6cf');
-                ctx.font = 'bold 14px sans-serif';
-                ctx.fillStyle = '#1e2923';
-                ctx.fillText(opt, bx + 60, by + 26);
-            });
-
-            if (loop > 2.8) {
-                ctx.fillStyle = '#2e7d5b';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.fillText('✔ Benar! Warna tintanya MERAH', w / 2, 195);
-            }
-
-        } else if (stageIdx === 2) {
-            ctx.fillStyle = '#2d6a5b';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Semua bola meluncur BERSAMAAN & berulang tiap jeda 2 detik (Batas 15 detik)', w / 2, 22);
-
-            const lanes = [
-                { y: 62, color: '#c0392b', speed: 120, label: '#1' },
-                { y: 112, color: '#2471a3', speed: 165, label: '#2' },
-                { y: 162, color: '#1e8449', speed: 135, label: '#3' }
-            ];
-
-            lanes.forEach(l => {
-                ctx.beginPath();
-                ctx.strokeStyle = '#dce4df';
-                ctx.lineWidth = 16;
-                ctx.moveTo(60, l.y);
-                ctx.lineTo(240, l.y);
-                ctx.lineTo(240, l.y + 12);
-                ctx.lineTo(590, l.y + 12);
-                ctx.stroke();
-
-                ctx.fillStyle = '#1e2923';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText(l.label, 38, l.y + 4);
-
-                const bx = 65 + Math.min(520, loop * l.speed);
-                const by = bx > 240 ? l.y + 12 : l.y;
-                if (bx < 400 || loop > 4.6) {
-                    ctx.beginPath();
-                    ctx.fillStyle = l.color;
-                    ctx.arc(bx, by, 8, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            });
-
-            if (loop <= 4.6) {
-                ctx.fillStyle = 'rgba(71, 88, 79, 0.92)';
-                ctx.fillRect(400, 40, 185, 146);
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillText('ZONA PREDIKSI', 492, 112);
-            } else {
-                ctx.fillStyle = '#2e7d5b';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.fillText('✔ Bola #2 mencapai garis FINISH lebih dahulu!', w / 2, 204);
-            }
-
-            ctx.beginPath();
-            ctx.strokeStyle = '#2e7d5b';
-            ctx.lineWidth = 3;
-            ctx.moveTo(590, 38);
-            ctx.lineTo(590, 190);
-            ctx.stroke();
-
-        } else if (stageIdx === 3) {
-            ctx.fillStyle = '#2d6a5b';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Tarik dari START (Hijau) ke END (Biru): 3 Kelok (45d) & 7 Labirin (30d)', w / 2, 22);
-
-            drawRoundedBox(70, 38, 520, 148, 10, '#e3e9e5', '#cbd6cf');
-
-            ctx.beginPath();
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 34;
-            ctx.lineCap = 'square';
-            ctx.moveTo(110, 80);
-            ctx.lineTo(310, 80);
-            ctx.lineTo(310, 148);
-            ctx.lineTo(540, 148);
-            ctx.stroke();
-
-            const prog = Math.min(1, loop / 4.5);
-            ctx.beginPath();
-            ctx.strokeStyle = '#2d6a5b';
-            ctx.lineWidth = 4;
-            ctx.moveTo(110, 80);
-            if (prog < 0.4) {
-                ctx.lineTo(110 + (prog / 0.4) * 200, 80);
-            } else if (prog < 0.6) {
-                ctx.lineTo(310, 80);
-                ctx.lineTo(310, 80 + ((prog - 0.4) / 0.2) * 68);
-            } else {
-                ctx.lineTo(310, 80);
-                ctx.lineTo(310, 148);
-                ctx.lineTo(310 + ((prog - 0.6) / 0.4) * 230, 148);
-            }
-            ctx.stroke();
-
-            ctx.beginPath(); ctx.fillStyle = '#2e7d5b'; ctx.arc(110, 80, 12, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.fillStyle = '#3b7a9e'; ctx.arc(540, 148, 12, 0, Math.PI * 2); ctx.fill();
-
-            if (prog >= 1) {
-                ctx.fillStyle = '#2e7d5b';
-                ctx.font = 'bold 13px sans-serif';
-                ctx.fillText('✔ Jalur selesai tanpa keluar batas!', w / 2, 206);
-            }
-
-        } else {
-            ctx.fillStyle = '#2d6a5b';
-            ctx.font = 'bold 13px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('Istirahatkan mata 30 detik sebelum memilih skala Stress Meter (Level 1–5)', w / 2, 24);
-
-            const emojis = ['😌', '🙂', '😐', '😟', '😫'];
-            const activeIdx = Math.floor(loop) % 5;
-
-            emojis.forEach((em, idx) => {
-                const bx = 95 + idx * 98;
-                const by = 56;
-                const isSel = idx === activeIdx;
-                drawRoundedBox(bx, by, 82, 102, 12, isSel ? '#d6efe4' : '#ffffff', isSel ? '#2d6a5b' : '#cbd6cf');
-                ctx.font = '30px sans-serif';
-                ctx.fillText(em, bx + 41, by + 48);
-                ctx.font = 'bold 12px sans-serif';
-                ctx.fillStyle = '#1e2923';
-                ctx.fillText(`Level ${idx + 1}`, bx + 41, by + 80);
-            });
+    function label(text,x,y,size,color=navy){
+        ctx.fillStyle=color;
+        ctx.font='900 '+size+'px Arial, sans-serif';
+        ctx.textAlign='center';
+        ctx.textBaseline='middle';
+        ctx.fillText(text,x,y);
+    }
+    function circle(x,y,r,c){disc(ctx,{x,y},r,c)}
+    function pointer(x,y,tap=0){
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(1-tap*.18,1-tap*.18);
+        if(tap)circle(0,0,38*tap,'#3983ff42');
+        ctx.beginPath();
+        for(const [a,b] of [[0,0],[9,62],[24,47],[41,73],[56,64],[39,39],[61,34]])ctx.lineTo(a,b);
+        ctx.closePath();
+        ctx.lineJoin='round';
+        ctx.lineWidth=9;
+        ctx.strokeStyle='white';
+        ctx.stroke();
+        ctx.fillStyle=navy;
+        ctx.fill();
+        ctx.restore();
+    }
+    function stars(x,y,t){
+        if(t<0 || t>1.4)return;
+        ctx.save();
+        ctx.globalAlpha=1-ease(t-.4);
+        for(let i=0;i<12;i++){
+            const a=i*Math.PI/6, r=(65+i%3*24)*(1+ease(t)*.5);
+            label('✦',x+r*Math.cos(a),y+r*Math.sin(a),30,colors[i%5]);
         }
-
-        motionRaf = requestAnimationFrame(animate);
+        ctx.restore();
     }
-
-    motionRaf = requestAnimationFrame(animate);
+    function memory(t){
+        const win=t>=4.25;
+        if(t<2.45)label('Hafalkan posisinya',320,74,34);
+        else{
+            box(147,29,346,89,45,'white',5);
+            label('Cari gambar',275,75,30);
+            label('🍎',434,74,53);
+        }
+        ['🌿','🍎','🌙'].forEach((icon,i)=>{
+            const x=136+184*i;
+            const angle=Math.PI*(ease((t-1.8)*2)-Number(i===1)*ease((t-4.25)*2));
+            const front=Math.cos(angle)>0;
+            ctx.save();
+            ctx.translate(x,239);
+            ctx.scale(Math.max(.005,Math.abs(Math.cos(angle))),1);
+            ctx.transform(1,.12*Math.sin(angle),0,1,0,0);
+            box(-79,-94,158,188,29,front?(win&&i===1?'#82efba':'white'):'#795bfd',10);
+            label(front?icon:'?',0,6,89,front?navy:'white');
+            ctx.restore();
+        });
+        if(t>2.65){
+            const p=ease((t-2.65)/1.6);
+            pointer(573-235*p,354-90*p,Math.sin(Math.PI*ease((t-4.1)*3)));
+        }
+        stars(320,237,t-4.25);
+    }
+    function stroop(t){
+        const win=t>=3;
+        box(96,34,448,153,37,'white',8);
+        label('BIRU',320,118,105,'#ed3249');
+        ['BIRU','MERAH'].forEach((word,i)=>{
+            box(70+i*260,220,240,80,40,i&&win?green:'white',7);
+            label(word,190+i*260,262,32,i&&win?'white':navy);
+        });
+        const p=ease((t-1)/2);
+        if(win){
+            box(118,326,404,55,28,'#c3f8de');
+            label('✔ BENAR! PILIH TINTA',320,356,26,'#006846');
+        }
+        pointer(208+302*p,310-39*p,Math.sin(Math.PI*ease((t-2.85)*3)));
+    }
+    function race(t){
+        label('START',71,35,22);
+        for(let i=0;i<32;i++)for(let j=0;j<2;j++)
+            box(54+j*10,58+i*10,10,10,0,(i+j)%2?navy:'white');
+        ['#ff4055',blue,'#ffbc18'].forEach((c,i)=>{
+            const y=108+i*111;
+            const trackY=p=>y+20*Math.sin(4*Math.PI*p);
+            ctx.beginPath();
+            for(let j=0;j<=100;j++)ctx.lineTo(65+5*j,trackY(j/100));
+            ctx.lineWidth=45;
+            ctx.lineCap='round';
+            ctx.strokeStyle=c+'45';
+            ctx.stroke();
+            ctx.setLineDash([13,12]);
+            ctx.strokeStyle='white';
+            ctx.lineWidth=5;
+            ctx.stroke();
+            ctx.setLineDash([]);
+            const p=Math.max(0,Math.min(1,(t-.45)/[3.5,2.7,3.28][i]));
+            const x=65+500*p,h=trackY(p);
+            circle(x,h,36,'white');
+            circle(x,h,32,c);
+            for(const k of [-11,11]){
+                circle(x+k,h-11,10,'white');
+                circle(x+k+3,h-11,5,navy);
+            }
+            label('#'+(i+1),x,h+13,24,i===2?navy:'white');
+        });
+        const x=407+285*ease((t-2.7)*2);
+        box(x,0,240,400,0,'#aed5ff');
+        for(let i=0;i<7;i++)circle(x,i*67,42,'#aed5ff');
+        label('✦   ✦',x+100,86,42,'white');
+        label('ZONA',x+100,180,33);
+        label('PREDIKSI',x+100,224,33);
+        label('✦   ✦',x+100,306,42,'white');
+        if(t>=3.15){
+            box(259,177,253,69,35,navy,5);
+            label('★  #2 JUARA',386,214,30,'white');
+            stars(556,219,t-3.15);
+        }
+    }
+    function trace(t){
+        const p=ease((t-.8)/3.55);
+        const y=u=>215+95*Math.sin(2*Math.PI*u);
+        ctx.lineJoin=ctx.lineCap='round';
+        for(const [limit,width,color] of [[1,92,'#c4dafa'],[1,84,'white'],[p,16,blue]]){
+            ctx.beginPath();
+            for(let i=0;i<=240;i++)ctx.lineTo(78+484*limit*i/240,y(limit*i/240));
+            ctx.strokeStyle=color;
+            ctx.lineWidth=width;
+            ctx.stroke();
+        }
+        circle(78,215,51+7*Math.sin(t*6),'#1dc98b44');
+        circle(78,215,40,green);
+        label('➜',78,217,43,'white');
+        label('START',78,130,24);
+        circle(562,215,41+10*ease((p-.9)*10),blue);
+        label('★',562,218,49,'white');
+        label('END',562,299,24);
+        circle(78+p*484,y(p),14,blue);
+        pointer(78+p*484,y(p),p<1?1:0);
+        stars(561,215,t-4.35);
+    }
+    function moods(t){
+        const palette=['#46d8a0','#52aeff','#ffcf36','#ff964b','#ff6868'];
+        const active=Math.floor(t/1.5);
+        const f=t/1.5-active;
+        ctx.globalAlpha=.23;
+        box(0,0,640,400,0,palette[(active+4)%5]);
+        ctx.globalAlpha=ease(f*4);
+        box(0,0,640,400,0,'#fff');
+        ctx.globalAlpha*=.25;
+        box(0,0,640,400,0,palette[active]);
+        ctx.globalAlpha=1;
+        label(['Sangat rileks','Tenang','Netral','Tegang','Sangat stres'][active],320,73,39);
+        palette.forEach((c,i)=>{
+            const x=84+118*i;
+            const lift=i===active?Math.sin(f*Math.PI)**.65:0;
+            ctx.save();
+            ctx.translate(x,211-22*lift);
+            ctx.scale(1+.33*lift,1+.33*lift);
+            circle(0,5,49,'#17265119');
+            circle(0,0,49,c);
+            if(i===0||i===4)label(i?'◎ ◎':'⌣ ⌣',0,-10,26);
+            else for(const k of [-17,17]){
+                circle(k,-10,14,'white');
+                circle(k,-10,8,navy);
+            }
+            ctx.beginPath();
+            ctx.moveTo(-15,18);
+            ctx.quadraticCurveTo(0,18+(2-i)*10,15,18);
+            ctx.strokeStyle=navy;
+            ctx.lineWidth=5;
+            ctx.stroke();
+            ctx.restore();
+            label(i+1,x,310,32);
+        });
+    }
+    const draw=[memory,stroop,race,trace,moods][stage];
+    function animate(now){
+        box(0,0,640,400,0,['#eaeaff','#e6efff','#f1f6ff','#e0eeff','#fff'][stage]);
+        draw(Math.max(0,now-start)/1000%duration);
+        motionRaf=requestAnimationFrame(animate);
+    }
+    animate(start);
 }
-
 function showStageBriefing(stageIdx) {
     clearAllTimers();
     testScreen.classList.add('hidden');
     briefingScreen.classList.remove('hidden');
 
     const info = MODULE_BRIEFINGS[stageIdx];
-    briefingBadge.textContent = info.badge;
-    briefingTitle.textContent = info.title;
-    briefingSubtitle.textContent = info.subtitle;
-    briefingContent.innerHTML = info.html;
-
-    stageLabel.textContent = `Tahap ${stageIdx + 1} dari 5`;
-    showScene(stageIdx, info.hasBreak);
+    const hasBreak=stageIdx>0;
+    briefingBadge.textContent='MODUL 0'+(stageIdx+1)+' / 05';
+    briefingTitle.textContent=info.title;
+    const icons=stageIdx===4?['♡','☺','✓']:['◎','◷','➜'];
+    briefingContent.innerHTML=info.steps.map((step,i)=>
+        '<li><span aria-hidden="true">'+icons[i]+'</span>'+step+'</li>').join('');
+    motionCanvas.setAttribute('aria-label','Demo '+info.title+'. '+info.steps.join(' '));
+    runMotionGraphic(stageIdx);
     window.scrollTo(0,0);
-    startModuleBtn.disabled = info.hasBreak;
+    startModuleBtn.disabled = hasBreak;
 
-    if (info.hasBreak) {
+    if (hasBreak) {
         breakTimerPill.classList.remove('hidden');
         motionProgressFill.parentElement.classList.remove('hidden');
         questionCounter.textContent = 'Istirahat 30 Detik';
@@ -454,15 +390,11 @@ function showStageBriefing(stageIdx) {
             const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
             breakCountdownEl.textContent = left + 's';
             motionProgressFill.style.width = left / 30 * 100 + '%';
-            startModuleBtn.textContent = 'Istirahat · ' + left + ' detik';
+            startModuleBtn.textContent = 'Mulai setelah jeda';
             if (!left) {
                 clearInterval(breakInterval);
                 breakTimerPill.classList.add('hidden');
                 motionProgressFill.parentElement.classList.add('hidden');
-                briefingBadge.textContent = questionCounter.textContent = 'Penjelasan modul';
-                briefingTitle.textContent = ['','Stroop Test','Persepsi Visual','Koordinasi Mata & Tangan','Stress Meter'][stageIdx];
-                briefingSubtitle.textContent = 'Baca petunjuk dan mulai saat Anda siap.';
-                showScene(stageIdx,false);
                 startModuleBtn.disabled = false;
                 startModuleBtn.textContent = 'Mulai →';
             }
@@ -474,7 +406,7 @@ function showStageBriefing(stageIdx) {
         breakTimerPill.classList.add('hidden');
         motionProgressFill.parentElement.classList.add('hidden');
         questionCounter.textContent = 'Penjelasan Soal 1';
-        startModuleBtn.textContent = 'Mulai Soal 1 (Tebak Gambar) →';
+        startModuleBtn.textContent = 'Mulai →';
     }
 }
 
@@ -1717,15 +1649,6 @@ function dots(index){
     document.querySelector('#dots').innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i===index?'active':'')+'"></i>').join('');
 }
 dots(0);
-function showScene(i,rest){
-    dots(i+1);
-    const scene=document.querySelector('#scene');
-    scene.className='art '+(rest?'party':i===0?'intro':'duel');
-    scene.innerHTML=rest?mascot(0)+mascot(1)+mascot(2):i===0?intro:
-        mascot(4,6)+'<strong>✦<br>⚔</strong>'+mascot(2,-6);
-    motionCanvas.hidden=rest;
-    if(!rest) runMotionGraphic(i);
-}
 function showChart(scores){
     dots(6);
     window.scrollTo(0,0);
@@ -1742,6 +1665,7 @@ function showChart(scores){
     });
     chart.lastChild.click();
 }
+
 
 
 

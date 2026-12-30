@@ -1,4 +1,5 @@
-﻿// ==========================================================================
+// © 2026 Febriansyah Ruhul Amin • Aplikasi Uji Kognitif & Motorik
+// ==========================================================================
 // KONFIGURASI SUPABASE
 // ==========================================================================
 const SUPABASE_URL = 'https://iggcevmggkvotckzehiz.supabase.co';
@@ -1704,6 +1705,16 @@ document.getElementById('download-pdf-btn').addEventListener('click', () => {
     });
 
     const filename = `Hasil_Kognitif_ANOVA_${p.nim}_${p.nama.replace(/\s+/g, '_')}.pdf`;
+    const credit = '© 2026 Aplikasi Uji Kognitif & Motorik | Pembuat: Febriansyah Ruhul Amin | Pembimbing: Andhika Eko Prasetyo, S.T., M.ST.';
+    doc.setProperties({author: 'Febriansyah Ruhul Amin'});
+    for (let page = 1; page <= doc.getNumberOfPages(); page++) {
+        doc.setPage(page);
+        const {width, height} = doc.internal.pageSize;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(79, 96, 105);
+        doc.text(credit, width / 2, height - 6, {align: 'center'});
+    }
     doc.save(filename);
 });
 

@@ -1,4 +1,5 @@
-﻿:root {
+/* © 2026 Febriansyah Ruhul Amin • Aplikasi Uji Kognitif & Motorik */
+:root {
     --bg-page: #eef2ef;         /* Latar lembut anti-silau */
     --bg-card: #fcfdfc;         /* Putih hangat nyaman di mata */
     --bg-subtle: #f3f6f4;
@@ -917,3 +918,38 @@ body:has(#test-screen:not(.hidden)){
     #briefing-screen:not(.hidden),#test-screen:not(.hidden){animation:none}
 }
 
+
+/* Kredit berada di luar area interaksi. */
+body {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:1fr auto;
+    min-height:100dvh;
+    padding-bottom:max(8px,env(safe-area-inset-bottom));
+}
+.app-container{position:relative;z-index:1}
+.watermark,.app-credit{
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+}
+.watermark{
+    position:fixed;z-index:0;top:50%;left:50%;
+    transform:translate(-50%,-50%) rotate(-24deg);
+    color:#38508c;opacity:.04;font-weight:800;
+    font-size:min(7vw,64px);white-space:nowrap;
+}
+.app-credit{
+    align-self:end;justify-self:center;text-align:center;
+    color:#354968;font-size:clamp(10px,2.6vw,12px);
+    line-height:1.3;font-weight:600;
+    margin-top:max(24px,9dvh);padding:4px 8px;
+    background:#ffffffde;border-radius:14px;
+}
+.app-credit span{display:inline-block}
+body:has(:is(#test-screen,#briefing-screen):not(.hidden)){
+    grid-template-rows:minmax(0,1fr) auto;
+    padding-bottom:max(5px,env(safe-area-inset-bottom));
+    .app-container{min-height:0}
+    .app-credit{margin-top:8px;padding:0;color:#52617a;background:transparent}
+}
